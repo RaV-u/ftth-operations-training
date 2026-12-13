@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "ftth-workbench-v2.0.0";
+const CACHE = "ftth-workbench-v2.0.1";
 const files = ["./", "./index.html", "./assets/workbench.css", "./data/sources.js", "./data/cases.js",
   "./assets/store.js", "./assets/views.js", "./assets/app.js"];
 

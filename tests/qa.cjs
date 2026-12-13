@@ -191,7 +191,7 @@ async function run() {
     pass("Other Systems, Wiki taxonomy, filter and missing destination disclosure");
 
     await nav("training");
-    const intro = page.locator(".case-card").filter({ has: page.getByRole("heading", { name: "Logical Instability", exact: true }) });
+    const intro = page.locator(".case-card").filter({ hasText: "Logical Instability" });
     await intro.getByRole("link", { name: "Start scenario", exact: true }).click();
     await page.getByRole("radio", { name: "Logical Verification", exact: true }).check();
     await press("Next step");

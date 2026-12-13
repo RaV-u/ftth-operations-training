@@ -125,7 +125,7 @@ window.FtthViews = (() => {
       Consumption: [["Remaining Quota", c.quota + " GB"], ["Cycle", "Training cycle"], ["Renewal Date", c.renewal]],
       "Top Applications": [["Streaming", c.quota > 0 ? "52% · mock" : "—"], ["Web", c.quota > 0 ? "31% · mock" : "—"], ["Other", c.quota > 0 ? "17% · mock" : "—"]]
     };
-    return split(show(c.name, `<div class="label-row">${badge(c.status, tone(c.status))}${badge(c.tech)}${badge(c.service)}</div>${tabBar(tabs, group, "customer-tab")}${facts(sections[group])}${ref(group === "Consumption" ? "usage" : "cst")}`,
+    return split(show(text(c.name), `<div class="label-row">${badge(c.status, tone(c.status))}${badge(c.tech)}${badge(c.service)}</div>${tabBar(tabs, group, "customer-tab")}${facts(sections[group])}${ref(group === "Consumption" ? "usage" : "cst")}`,
       "profile-surface"), stack(show("Actions", actions(quiet("CST360", "cst"), quiet("BSS", "bss"), quiet("ASSIA", "assia"), quiet("HDM", "hdm"), quiet("OM Tool", "om"))),
       show("Customer Records", actions(quiet("Service Request", "sr"), quiet("Trouble Ticket", "tts"), quiet("Billing", "billing")))));
   }
