@@ -2,7 +2,7 @@
 
 ## Status
 
-This audit continues the same Workbench repository from `bb8923407c88bc717db3514015b4970a624019cd`. It records evidence examined so far and separates those results from the work that requires the original files or a connected browser.
+This pass continues `deep-source-audit-v2` from `90146365f4d1ada97b74de35ed4bb988dc981e51` in the same Workbench repository. It records evidence examined so far and separates those results from the work that requires the original files or a connected browser.
 
 ## Coverage method
 
@@ -46,6 +46,82 @@ The capture detector can miss a very short or small overlay, and can flag scroll
 - **Mapped Workbench controls** counts actions whose destinations are navigable in the simulator. **Original transitions confirmed** deduplicates original navigation evidence by source, control and destination.
 - The offline registry includes the source pagination and video timestamp where known. The candidate timeline includes milliseconds and the decoded frame number.
 
+## Reconciliation for this release candidate
+
+The previous Source Inventory tracked the 2 fps scan. The Deep Source Audit tracked the later native-frame scan. This candidate generates the same coverage block for both documents and uses the same totals in the dashboard. Visually Reviewed counts only source frames with a dated entry in the current review ledger. Confirmed Screens counts the distinct named panels visible in those frames. Earlier direct observations remain in the evidence table above.
+
+The prior TSV had 253 data rows, comprising 252 controls and one reference. Its 242 rows without an original destination included the reference row. All prior entries were reevaluated for evidence status. Three newly registered controls bring the inventory to 255 controls plus one reference. Direct evidence supports 16 rows and 14 distinct original transitions. The 239 controls without a confirmed original destination contain 216 rows awaiting source evidence and 23 Workbench-only controls. Simulator navigation accounts for 224 controls.
+
+| Priority | Controls | Research scope |
+|---|---:|---|
+| P0 | 75 | Decisions that affect routing or recorded state, including ticket, payment, customer lookup, verification and escalation |
+| P1 | 69 | Panels, actions and controls with a lower impact on routing |
+| P2 | 72 | Remaining inputs and Wiki menu references |
+| N/A | 23 | Training-only interactions with no original destination asserted |
+
+Labels shown in a source without their resulting state stay at **Control observed**. For example, Day 08 shows the TTS Update button for an open ticket. Its subsequent screen is still unverified. The context of a confirmed control describes the cited example. Eligibility across profiles and technologies requires additional evidence.
+
+## Priority source review
+
+| Priority | Visual evidence from the recordings | Remaining evidence |
+|---|---|---|
+| Day 05 CST360 | All 40 pages of `09-CST360.pdf` visible in `Day_5.mkv`, each with a frame and time in the ledger. Five additional original destinations confirmed | Original PDF pp. 2–40 and short-lived controls or interpretations absent from the recording |
+| Day 05 other PDFs | Selected pages for New Account, Rate Plans, BSS Tool, System Tools, Corporate Deals, My-WE, VAS, Branches & IVR, customer type and verification | Remaining pages and resulting panels |
+| Day 06 Customer Requests | Change Speed, Change Phone Number, location/ownership, cancellation and usage samples. At `00:04:14.554`, the `12-FBB-Usage.pdf` viewer shows 20/20 with a closing slide | Original PDFs and remaining request branches, including the open location and retention conflicts |
+| Day 07 Billing | Selected payment channel, billing and Payment not clear pages. Blank/loading candidates were excluded | Remaining original pages and full channel transitions |
+| Day 08 Tools | TTS Update panel, ASSIA Overview/Clear view, HDM infographic and pages from the separate 41-page `17-CST360.pdf` | Full TTS, HDM and ASSIA coverage and comparison between the 40- and 41-page CST360 records |
+| Day 09 Logical | Logical Verification, ping tests, slowness streaming exception and unsupported cases examples | Remaining pages and step-by-step outcomes |
+
 ## Remaining release conditions
 
-The Node data checks and application event tests passed. The browser connection closed during Edge testing and recovery returned no connected originating browser. The separate browser fallback reached Microsoft sign-in for SharePoint. The updated site is a release candidate pending Edge acceptance. Current deployment is the verified baseline.
+The Node data and event checks passed, including a full completion and reload of all 25 branch scenarios. Published-site workflows were exercised in Edge on the 13-scenario deployment. During subsequent checks of the original sources the connection timed out and reconnection reported no originating browser. Browser acceptance of the 25-scenario candidate and direct offline `index.html` launch remain open. The live deployment stays on the previously published baseline.
+
+<!-- source-audit:begin -->
+
+## Current source coverage
+
+| Measure | Count | Definition |
+|---|---:|---|
+| Screen recordings decoded | 17 | Attached screen recordings. The live training sessions have a separate inventory. |
+| Extracted Frames | 253,367 | Native source video frames decoded and matched to PTS. Individual images were saved for candidates. |
+| Candidate Screenshots | 5,285 | Images selected from change detection and timing anchors. |
+| OCR Processed | 5,285 | Candidate images processed by OCR. |
+| Visually Reviewed | 84 | Unique candidate frames listed in the current visual-review ledger. Historical observations remain in the report. |
+| Confirmed Screens | 56 | Distinct source screens or panels named in the current visual-review ledger. |
+| Registered Workbench screens | 37 | Simulator registry groups. |
+| Registry controls | 255 | Rows with a control label. |
+| Registry reference rows | 1 | Reference-only rows with no control. |
+| Workbench destination mapped | 224 | Control rows with a simulator destination. |
+| Confirmed original-destination rows | 16 | Control rows with direct evidence of an original destination. |
+| Unique original transitions | 14 | Duplicate representations of the same action and destination removed. |
+| Rows awaiting original evidence | 216 | Original research queue. See the P0–P2 classification. |
+| Workbench-only controls | 23 | Local training interactions with no asserted original destination. |
+| Historically indexed PDFs | 154 | Historical inventory count. |
+| Known indexed PDF pages | 442 | Lower bound. Page totals for 131 PDFs remain unverified. |
+| Original PDF pages visually reviewed | 1 | Read in the original PDF viewer. The recording review has its own counter. |
+| Original PDFs fully reviewed | 0 | Completed page-by-page review in the original PDF. |
+| Open source conflicts | 3 | Unresolved contradictions that may affect the training path. |
+
+Total recording duration: 02:20:46.560.
+
+| Recording | Duration | Extracted Frames | Candidate Screenshots | OCR Processed | Visually Reviewed |
+|---|---:|---:|---:|---:|---:|
+| `10(1).mkv` | 00:16:06.700 | 28,999 | 495 | 495 | 0 |
+| `11(1).mkv` | 00:04:58.166 | 8,942 | 216 | 216 | 0 |
+| `12(1).mkv` | 00:04:05.633 | 7,366 | 190 | 190 | 0 |
+| `13(1).mkv` | 00:04:02.033 | 7,259 | 220 | 220 | 0 |
+| `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 0 |
+| `2026-12-05 22-56-27(1).mkv` | 00:18:44.566 | 33,735 | 546 | 546 | 7 |
+| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 10 |
+| `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 0 |
+| `2026-12-13 10-58-02.mkv` | 00:00:00.166 | 3 | 2 | 2 | 0 |
+| `2026-12-13 10-58-07.mkv` | 00:04:24.700 | 7,939 | 217 | 217 | 0 |
+| `2026-12-13 15-22-32.mkv` | 00:08:26.966 | 15,209 | 368 | 368 | 0 |
+| `Bss Tree.mkv` | 00:01:58.166 | 3,543 | 89 | 89 | 0 |
+| `Day_3.mkv` | 00:06:02.433 | 10,870 | 246 | 246 | 0 |
+| `Day_4.mkv` | 00:12:01.766 | 21,653 | 427 | 427 | 0 |
+| `Day_5.mkv` | 00:18:53.500 | 34,004 | 657 | 657 | 51 |
+| `Day_6.mkv` | 00:06:44.033 | 12,119 | 298 | 298 | 9 |
+| `Day_9.mkv` | 00:06:02.300 | 10,867 | 253 | 253 | 7 |
+
+<!-- source-audit:end -->

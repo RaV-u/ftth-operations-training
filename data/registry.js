@@ -14,10 +14,10 @@ window.FtthRegistry = (() => {
     ]),
     S("C360-02", "Customer 360", "Customer 360", "customer", "cst", [
       ...["Overview", "Subscriber Information", "Account Information", "Port Status", "Consumption", "Top Applications"]
-
         .map(label => C(label, "Tab", "C360-02")),
       ...Object.entries(model.customerRecordTabs).map(([label, source]) =>
         ({ ...C(label, "Tab", "C360-02", "سجلات تخص العميل النشط."), source })),
+      C("Check Details", "Button", "C360-02", "داخل تبويب Consumption."),
       C("Order ID", "Button", "OM-02", "عند وجود سجل في OM أو BSS Order."),
       C("Ticket Number", "Button", "TTS-02", "عند وجود سجل في TT أو TTS."),
       C("SR ID", "Button", "BSS-04", "عند وجود سجل في SR."),
@@ -42,7 +42,10 @@ window.FtthRegistry = (() => {
     S("CST-02", "CST360", "Result", "cst", "cst", [C("Create Service Request", "Link", "BSS-02", "بعد إعادة التشغيل التجريبية.")]),
     S("CST-03", "CST360", "Super Agent", "cst", "cst", model.toolActions.super.map(label => C(label, "Button", "CST-02"))),
     S("CST-04", "CST360", "Advanced Search", "cst", "cst", [
-      C("Service Number / Account Number / ONT Serial", "Input", "CST-04"), C("Search", "Button", "CST-02", "يتم تحديث العميل النشط عند وجود تطابق تام.")
+      C("Service Number / Account Number / ONT Serial", "Input", "CST-04"),
+      C("Search by", "Dropdown", "CST-04", "يحدد المفتاح في المحاكي.", model.cstSearchModes),
+      C("Search", "Button", "CST-02", "يتم تحديث العميل النشط عند وجود تطابق تام."),
+      C("Check availability", "Button", "CST-02", "داخل Advanced Search.")
     ]),
     S("CST-05", "CST360", "ONT Serial Comparison", "serial", "system", [
       C("Get all online values", "Button", "CST-05", "FTTH. يسجل قراءة ONT الفعلية في الحالة التجريبية."),
@@ -190,21 +193,72 @@ window.FtthRegistry = (() => {
       })))));
   }
   const confirmations = [
-    ["CST-01", "Port Actions", "Port actions panel", "system"],
-    ["CST-01", "Get all online values", "Get all online values · Get line status", "system"],
-    ["CST-01", "Get serial on port", "Get serial on port · Name / Value", "system"],
-    ["CST-05", "Get all online values", "Get all online values · Get line status", "system"],
-    ["CST-05", "Get serial on port", "Get serial on port · Name / Value", "system"],
-    ["C360-02", "OM", "Customer Order List", "cstOrders"],
-    ["C360-02", "TT", "Trouble Ticket list", "cstRequests"],
-    ["C360-02", "SR", "Service Request list", "cstRequests"],
-    ["C360-02", "TTS", "TTS list", "cstHistory"],
-    ["C360-02", "BSS Order", "BSS Order list", "cstHistory"],
-    ["C360-02", "Order ID", "Historical BSS order details (BSS Order tab)", "cstHistoryDetails"]
+    ["CST-01", "Port Actions", "Port actions panel", "system", "مثال FTTH داخل CST360."],
+    ["CST-01", "Get all online values", "Get all online values · Get line status", "system", "داخل Port Actions في مثال FTTH."],
+    ["CST-01", "Get serial on port", "Get serial on port · Name / Value", "system", "داخل Port Actions في مثال FTTH."],
+    ["CST-05", "Get all online values", "Get all online values · Get line status", "system", "داخل Port Actions في مثال FTTH."],
+    ["CST-05", "Get serial on port", "Get serial on port · Name / Value", "system", "داخل Port Actions في مثال FTTH."],
+    ["C360-02", "OM", "Customer Order List", "cstOrders", "من تبويبات سجل المشترك."],
+    ["C360-02", "TT", "Trouble Ticket list", "cstRequests", "من تبويبات سجل المشترك."],
+    ["C360-02", "SR", "Service Request list", "cstRequests", "من تبويبات سجل المشترك."],
+    ["C360-02", "TTS", "TTS list", "cstHistory", "من تبويبات سجل المشترك."],
+    ["C360-02", "BSS Order", "BSS Order list", "cstHistory", "من تبويبات سجل المشترك."],
+    ["C360-02", "Order ID", "Historical BSS order details (BSS Order tab)", "cstHistoryDetails", "صف أمر موجود في BSS Order tab."],
+    ["C360-02", "Check Details", "Usage details", "cstUsageDetails", "من قسم Consumption في بروفايل المشترك."],
+    ["CST-01", "NST", "NST panel", "nstEvidence", "تبويب داخل CST360."],
+    ["CST-01", "Super Agent", "Super Agent panel", "cstSuperAgent", "تبويب داخل CST360."],
+    ["CST-01", "Advanced Search", "Advanced Search panel", "cstAdvanced", "خيار Advanced Search في CST360."],
+    ["CST-04", "Check availability", "Check availability result", "cstAvailability", "داخل Advanced Search في مثال المصدر."]
   ];
-  for (const [id, label, destination, source] of confirmations) {
+  for (const [id, label, destination, source, originalContext] of confirmations) {
     const item = records.find(screen => screen.id === id)?.controls.find(control => control.label === label);
-    if (item && evidence[source]) Object.assign(item, { source, sourceDestination: destination });
+    if (item && evidence[source]) Object.assign(item, { source, sourceDestination: destination, originalContext });
+  }
+  const shown = {
+    "CST-01": {
+      "Get Online Service": "cstPortList", "Get MAC Address": "cstPortList",
+      "Get Customer IP": "cstPortList", "Restart Port": "cstPortList"
+    },
+    "CST-03": { "Get Suspension History": "cstSuperAgent" },
+    "CST-04": { Search: "cstAdvanced", "Search by": "cstAdvanced" },
+    "NST-01": { "Query AAA Session": "nstEvidence", "LDAP Profile": "nstEvidence", "Session Logs": "nstEvidence" },
+    "TTS-02": { "Update ticket": "ttsUpdateEvidence" },
+    "ASSIA-01": { "Clear View": "assiaClearEvidence" },
+    "HDM-01": {
+      "Get device basic info": "hdmView", "Get number of connected devices": "hdmView", "Get WLAN list": "hdmView",
+      "Reset CPE": "hdmView"
+    }
+  };
+  const simulatorOnly = new Set([
+    "C360-01|Mock Customer", "C360-03|Demo Name", "C360-03|Technology", "C360-03|Customer Segment",
+    "C360-03|Service", "C360-03|Create mock customer", "CST-01|Compare ONT Serial", "CST-05|Compare ONT Serial",
+    "BSS-03|Save mock SR", "TTS-01|New mock ticket", "TTS-03|Create mock ticket",
+    "HDM-01|Confirm mock verification", "HDM-01|Clear Verification", "HDM-01|Apply mock action",
+    "PHY-01|Evaluate physical case", "PHY-03|Evaluate Outage", "PHY-03|Create mock IR record",
+    "LOG-01|Evaluate logical case", "SUB-01|Coverage (lab)", "SUB-02|Create mock order",
+    "REQ-01|Review request", "REQ-02|Create mock SR", "IPTV-01|Check IPTV scenario"
+  ]);
+  const workflowAreas = new Set(["BSS", "TTS", "OM Tool", "Billing", "Customer Requests", "New Subscription", "Physical Cases", "Logical Cases"]);
+  for (const screen of records) {
+    for (const [index, control] of screen.controls.entries()) {
+      const visible = shown[screen.id]?.[control.label];
+      const mock = simulatorOnly.has(screen.id + "|" + control.label);
+      const state = control.sourceDestination ? "Confirmed" : mock ? "Workbench-only" : visible ? "Control observed" : screen.system === "Wiki Guide" ? "Indexed reference" : "Unverified";
+      const gate = workflowAreas.has(screen.system) && ["Button", "Dropdown"].includes(control.type) ||
+        /Search|Restart|Verification|Payment|Escalat|Status|Assign/i.test(control.label) && control.type !== "Menu option";
+      Object.assign(control, {
+        auditId: screen.id + "-" + String(index + 1).padStart(2, "0"),
+        originalStatus: state,
+        priority: state === "Confirmed" ? "Verified" : mock ? "N/A" : gate ? "P0" :
+          screen.system === "Wiki Guide" || control.type === "Input" ? "P2" : "P1",
+        auditReason: state === "Confirmed" ? "The resulting original panel is visible in the cited material." :
+          mock ? "This named interaction belongs to the training simulator." :
+          state === "Control observed" ? "The source shows the label or input selection. Its follow-on panel or effect still needs evidence." :
+          state === "Indexed reference" ? "Listed in the Wiki inventory. Original action and resulting view require visual verification." :
+          "The original label, conditions and result need independent source evidence."
+      });
+      if (visible) control.source = visible;
+    }
   }
   return records;
 })();

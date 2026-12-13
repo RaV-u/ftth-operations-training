@@ -20,6 +20,7 @@
 - [Conflict Register](documentation/CONFLICTS.md)
 - [QA report](documentation/QA.md)
 - [Deep Source Audit](documentation/DEEP-SOURCE-AUDIT.md)
+- [Remaining gaps](documentation/REMAINING-GAPS.md)
 - [Changes Log](documentation/CHANGELOG.md)
 
 الإصدار V2 مشروع منفصل عن أرشيف V1. ملفات المصدر المرفقة للمذاكرة تُفتح محليًا بتصريح المستخدم. تصميم الواجهة والبيانات الموجودة في هذا المستودع مستقلان عن واجهات الشركة وسجلاتها.
@@ -29,3 +30,5 @@
 التطبيق عبارة عن ملفات HTML وCSS وJavaScript. مفيش خطوة build. عدّل `data/sources.js` للمراجع أو `data/cases.js` للتمارين. لاختبارات المتصفح ثبّت Playwright في بيئة التطوير وشغّل `node tests/qa.cjs`. استخدم `FTTH_CHROMIUM` لتعيين مسار متصفح مثبت أو `FTTH_URL` لاختبار نشر قائم.
 
 لتشغيل التحقق المحلي السريع استخدم `node tests/data.cjs` و`node tests/workflows.cjs`. الاختبار الثاني يمرر أحداث النماذج والأزرار إلى الكود الفعلي ويعيد تحميل حالة التدريب.
+
+استخدم `node scripts/source-audit.cjs --check` للتحقق من تطابق أرقام التقريرين. الأمر `node scripts/source-audit.cjs --exports=../audit-exports` يحدث الجداول ويصدر سجل الشاشات والمراجعة البصرية بصيغة TSV.

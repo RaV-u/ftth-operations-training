@@ -1,5 +1,25 @@
 # QA Report
 
+## 2.1.1-rc · 13 December 2026
+
+| Environment | Test | Outcome |
+|---|---|---|
+| Connected Microsoft Edge, published site | Customer Lookup with DSL-003, Customer 360, CST360 Port Actions, NST | Correct Customer 360 record, −25 dBm and No active IP |
+| Connected Microsoft Edge, published site | BSS / SR Fixed Voice and FBB, TTS TT-001, OM ORD-001 | Filtered SR types, demo draft persisted after refresh, TTS and order details opened |
+| Connected Microsoft Edge, published site | ASSIA, HDM, Billing | Diagnostic returned ONT degraded, HDM demo verification gate worked, PAY-004 details and payment action opened |
+| Connected Microsoft Edge, published site | Physical and Logical Cases | Migration revealed effective-date control, Unknown triggered Check Outage, Wireless returned Wireless checks, Back restored the Physical page |
+| Connected Microsoft Edge, published site | Training Mode and refresh | Deployment listed 13 scenarios. WCAP resumed at step 2 and completed with 2/2 |
+| Connected Microsoft Edge | GitHub and Pages origins | Opened the candidate branch on GitHub and read it. Opened and interacted with the Pages app. Site access on these two origins worked |
+| Connected Microsoft Edge | Source sessions | The existing Drive folder tab was visible. Direct SharePoint verification timed out. Reconnection reported no originating browser, leaving file content and site-access settings unverified |
+| Branch candidate, Node event harness | 25 training scenarios | Submitted all questions through the app handlers. Reloaded every step from storage, confirmed scoring and completion, and verified all 25 saved states together |
+| Branch candidate, Node event harness | Workflows and data | Passed base-route rendering, registry targets, CST360 search key modes, usage details, and scenarios for BSS, TTS, OM, HDM, billing, physical/logical, requests and IPTV |
+| Offline archives | Decompression and local application checks | Previous and refreshed bundles passed extraction and integrity. Data and workflow tests passed from the extracted copies |
+| Offline archives | Edge double-click launch of extracted `index.html` | Pending. No browser-side copy of the extracted release was available for a direct launch |
+
+The browser results cover the published 13-scenario build and the interactions listed above. Browser coverage of the candidate, all control states, 25 scenarios in Edge, and offline rendering remains pending. The local browser suite also requires Chromium to be installed. Workbench test writes use only synthetic training data in browser storage.
+
+Final promotion and live deployment verification remain pending.
+
 ## نتيجة التحقق
 
 | الاختبار | النتيجة |

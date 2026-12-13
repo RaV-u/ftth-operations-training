@@ -113,6 +113,7 @@ window.FtthStore = (() => {
 })();
 
 window.FtthModel = {
+  cstSearchModes: ["Service Number / Account / ONT Serial", "Customer number", "Username", "WAN IP", "ONT serial"],
   customerRecordTabs: { OM: "cstOrders", TT: "cstRequests", SR: "cstRequests", TTS: "cstHistory", "BSS Order": "cstHistory" },
   ticketStates: ["Open", "In Progress", "Closed"],
   ticketTeams: ["NOC", "FO-Fiber", "FTTH Field Support", "Back Office", "Billing", "UNMS"],

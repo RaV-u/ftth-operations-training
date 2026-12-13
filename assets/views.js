@@ -145,6 +145,7 @@ window.FtthViews = (() => {
         [`<button type="button" class="text-link" data-ticket="${text(item.id)}">${text(item.id)}</button>`,
           text(item.type), badge(item.status, tone(item.status))]));
     }
+    if (group === "Consumption") body += actions(action("Check Details", "data-usage-details"));
     const source = model.customerRecordTabs[group] || (group === "Consumption" ? "usage" : "cst");
     return split(show(text(c.name), `<div class="label-row">${badge(c.status, tone(c.status))}${badge(c.tech)}${badge(c.service)}</div>${tabBar(tabs, group, "customer-tab")}${body}${ref(source)}`,
       "profile-surface"), stack(show("Actions", actions(quiet("CST360", "cst"), quiet("BSS", "bss"), quiet("ASSIA", "assia"), quiet("HDM", "hdm"), quiet("OM Tool", "om"))),
@@ -165,9 +166,11 @@ window.FtthViews = (() => {
       return true;
     });
     const controls = current === "Advanced Search"
-      ? form("cst-search", fields(input("Service Number / Account Number / ONT Serial", "key", c.number, 'maxlength="32" required')) + actions(submit("Search")))
+      ? form("cst-search", fields(select("Search by", "mode", model.cstSearchModes, ctx.cstSearchMode),
+        input("Service Number / Account Number / ONT Serial", "key", ctx.cstSearchKey ?? c.number, 'maxlength="48" required')) + actions(submit("Search"))) +
+        actions(action("Check availability", 'data-cst-action="Check Availability"'))
       : actions(...filtered.map(command => action(command, `data-cst-action="${text(command)}"`)));
-    return split(show("CST360 Actions", tabBar(Object.keys(groups), current, "cst-tab") + controls + (current === "Port Actions" && c.tech === "FTTH" ? actions(quiet("Compare ONT Serial", "serial")) : "") + ref(current === "NST" || current === "Logs" ? "nstEvidence" : "cst")),
+    return split(show("CST360 Actions", tabBar(Object.keys(groups), current, "cst-tab") + controls + (current === "Port Actions" && c.tech === "FTTH" ? actions(quiet("Compare ONT Serial", "serial")) : "") + ref(current === "NST" || current === "Logs" ? "nstEvidence" : current === "Advanced Search" ? "cstAdvanced" : "cst")),
       show("Result", result(ctx, "اختَر إجراء عشان تشوف نتيجته على الخط التجريبي.")));
   }
 
@@ -373,38 +376,40 @@ window.FtthViews = (() => {
     const systems = ["All", ...new Set(registry.map(screen => screen.system))];
     const entries = registry.filter(screen => !filter.system || filter.system === "All" || filter.system === screen.system);
     const rows = entries.flatMap(screen => {
-      const controls = screen.controls.length ? screen.controls : [{label: "—", type: "Reference"}];
+      const controls = screen.controls.length ? screen.controls : [{label: "—", type: "Reference", originalStatus: "Reference row", priority: "N/A"}];
       return controls.filter(control =>
         (!filter.target || filter.target === "All" || (filter.target === "Mapped in Workbench") === Boolean(control.destination)) &&
+        (!filter.original || filter.original === "All" || filter.original === control.originalStatus) &&
+        (!filter.priority || filter.priority === "All" || filter.priority === control.priority) &&
         matches([screen.system, screen.title, control.label, control.options?.join(" ")].join(" "), filter.query || "")
       ).map(control => {
         const source = sources[control.source || screen.source];
         const target = registry.find(candidate => candidate.id === control.destination);
-        return [text(screen.id), anchor(screen.title, screen.route), text(screen.system),
+        return [text(control.auditId || screen.id), anchor(screen.title, screen.route), text(screen.system),
           text(control.label), text(control.type),
           text([control.condition, control.options?.join(" · ")].filter(Boolean).join(" | ")),
           target ? anchor(target.title, target.route) : badge("Unresolved", "warn"),
-          text(control.sourceDestination || "Unverified"),
-          ref(control.source || screen.source) + `<br><small>${text(source?.pages || "—")}</small>`];
+          badge(control.originalStatus, control.originalStatus === "Confirmed" ? "good" : "") +
+            (control.sourceDestination ? `<br>${text(control.sourceDestination)}<br><small>${text(control.originalContext)}</small>` : ""),
+          badge(control.priority), ref(control.source || screen.source) + `<br><small>${text(source?.pages || "—")}</small>`];
       });
     });
     return show("Screen Registry", p("عمود Workbench بيعرض الوجهة داخل المحاكي. وجهة النظام الأصلي تحتاج دليل مستقل على الانتقال نفسه.") +
       form("registry", fields(select("System", "system", systems, filter.system),
         select("Destination", "target", ["All", "Mapped in Workbench", "Unresolved"], filter.target),
+        select("Original evidence", "original", ["All", "Confirmed", "Control observed", "Indexed reference", "Unverified", "Workbench-only", "Reference row"], filter.original),
+        select("Audit priority", "priority", ["All", "P0", "P1", "P2", "N/A", "Verified"], filter.priority),
         input("Search screens and controls", "query", filter.query, 'maxlength="80"')) + actions(submit("Filter registry"))) +
-      table(["ID", "Screen", "System", "Control", "Type", "Condition / Options", "Workbench Destination", "Original Destination", "Source / Page"], rows));
+      table(["ID", "Screen", "System", "Control", "Type", "Workbench Condition / Options", "Workbench Destination", "Original Destination Evidence", "Priority", "Source / Page"], rows));
   }
 
   function sourceCoverage() {
     const audit = window.FtthCoverage;
-    const controls = registry.flatMap(item => item.controls);
-    const mapped = controls.filter(item => item.destination).length;
-    const evidenced = new Set(controls.filter(item => item.sourceDestination).map(item => [item.source, item.label, item.sourceDestination].join("|"))).size;
-    const conflicts = window.FtthConflicts.filter(item => item.result !== "فجوة تغطية").length;
+    const { totals, priorities, visualByVideo } = window.FtthAuditSummary;
+    const reviews = window.FtthVisualReview;
     const duration = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60]
       .map(part => String(part).padStart(2, "0")).join(":");
     const format = value => new Intl.NumberFormat("en-US").format(value);
-    const sum = key => audit.videos.reduce((total, item) => total + (item[key] || 0), 0);
     return stack(show("Audit Summary", facts([
       ["Historically indexed PDFs", format(audit.pdf.indexed)],
       ["Known indexed pages (lower bound)", format(audit.pdf.knownPages)],
@@ -413,20 +418,32 @@ window.FtthViews = (() => {
       ["Original PDF pages reviewed", format(audit.pdf.reviewedPages)],
       ["Original PDFs fully reviewed", format(audit.pdf.completed)],
       ["Screen recordings decoded", format(audit.videos.length)],
-      ["Recording duration", duration(sum("duration"))],
-      ["Decoded original frames", format(sum("frames"))],
-      ["Extracted candidate snapshots", format(sum("candidates"))],
-      ["High-resolution OCR snapshots", format(sum("ocr"))],
-      ["Registered screens", format(registry.length)],
-      ["Mapped Workbench controls", format(mapped)],
-      ["Unresolved Workbench controls", format(controls.length - mapped)],
-      ["Original transitions confirmed", format(evidenced)],
-      ["Source Conflicts", format(conflicts)]
+      ["Recording duration", duration(totals.duration)],
+      ["Extracted Frames · native decode", format(totals.extractedFrames)],
+      ["Candidate Screenshots", format(totals.candidates)],
+      ["OCR Processed", format(totals.ocr)],
+      ["Visually Reviewed · candidate frames logged", format(totals.visual)],
+      ["Confirmed Screens · distinct source panels", format(totals.confirmedScreens)],
+      ["Registered Workbench screens", format(registry.length)],
+      ["Control inventory", format(totals.controls)],
+      ["Mapped Workbench controls", format(totals.mapped)],
+      ["Workbench controls without a simulator destination", format(totals.controls - totals.mapped)],
+      ["Original destination rows confirmed", format(totals.confirmedRows)],
+      ["Original transitions confirmed", format(totals.uniqueTransitions)],
+      ["Rows awaiting original evidence", format(totals.awaitingEvidence)],
+      ["Workbench-only controls", format(totals.simulatorOnly)],
+      ["Open Source Conflicts", format(totals.openConflicts)]
     ]) + note("فك كل الإطارات وتحديد لقطات الاختلاف مرحلة تحليل آلي. عدد الشاشات المؤكدة منفصل عن لقطات التغيير المرشحة، وصفحات PDF تُحسب عند مراجعة الأصل.") +
       actions(quiet("Screen Registry", "registry"), quiet("Source Conflicts", "conflicts"))),
-      show("Recording Coverage", table(["Recording", "Duration", "Decoded frames", "PTS indexed", "Candidates", "OCR", "Review status"],
+      show("Original destination review queue", table(["Priority", "Rows"], priorities.map(row => row.map(text)))),
+      show("Recording Coverage", table(["Recording", "Duration", "Extracted Frames", "PTS indexed", "Candidate Screenshots", "OCR Processed", "Visually Reviewed", "Review status"],
         audit.videos.map(v => [text(v.name), text(duration(v.duration)), text(format(v.frames)), text(format(v.timed)),
-          text(format(v.candidates)), text(format(v.ocr)), badge(v.status)]))),
+          text(format(v.candidates)), text(format(v.ocr)), text(format(visualByVideo[v.name] || 0)), badge(v.status)]))),
+      show("CST360 · recording page review", table(["Page", "PTS (seconds)", "What was reviewed"],
+        reviews.filter(doc => doc.pdf === "09-CST360.pdf").flatMap(doc => doc.review.map(row => [text(row.page), text(row.seconds), text(row.topic)])))),
+      show("Priority documents · recording evidence", table(["Document", "Recording", "Pages observed", "Viewer page count"],
+        reviews.filter(doc => doc.pdf !== "09-CST360.pdf").map(doc => [text(doc.pdf), text(doc.recording),
+          text(doc.review.map(row => row.page).filter(Boolean).join(", ") || "Image"), text(doc.pagesTotal || "—")]))),
       show("Drive / SharePoint Sessions", table(["Day", "SharePoint recordings", "Drive recordings", "Content verification"],
         audit.sessions.map(row => row.map(text)))),
       show("Original PDF verification", table(["PDF", "Reported page count", "Pages visually checked", "Access / review"], audit.originals.map(row => row.map(text)))));

@@ -1,5 +1,14 @@
 # Changes Log
 
+## 2.1.1-rc · Coverage reconciliation
+
+- Unified the coverage figures across the reports and dashboard. The figures track native decode, candidate images, OCR, documented visual review and visible panels.
+- Added a page and timestamp ledger for the 40 pages of the Day 05 CST360 recording and selected Day 05–09 source pages. Updated the status of the FBB Usage closing slide in the recording.
+- Reviewed evidence status for every registry row. Added original-context and priority fields, three newly registered controls and five confirmations of original destinations.
+- Implemented CST360 search keys for Customer number, Username, WAN IP and ONT serial. Added a direct Check availability entry and a working Customer 360 Check Details panel.
+- Route changes that select another demo customer now clear transient customer-specific forms through the same app method. Existing saved records and completed training stay available.
+- Added full event-based rehearsal and reload checks for all 25 training scenarios. Kept the scenario definitions and stylesheet byte-for-byte.
+
 ## 2.1.0-rc · Deep Source Audit
 
 - Same repository, HTML/CSS design, navigation model and saved-data key as Workbench V2. Reviewed dependency between mock Fixed Voice and FBB orders without rewriting user records. Older linked orders still resolve using their stored reference text.

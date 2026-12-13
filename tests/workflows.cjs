@@ -106,6 +106,27 @@ check(/No active IP/);
 lab.click("cstTab", "Advanced Search");
 lab.submit("cst-search", {key:"ACC-001"});
 assert.equal(S.active().id, "LAB-001");
+const cstTarget = S.data.customers.find(customer => customer.id === "LAB-003");
+for (const [by, key, expected] of [
+  ["Customer number", cstTarget.number, "LAB-003"],
+  ["Username", "LAB-003@LAB.INVALID", "LAB-003"],
+  ["WAN IP", "192.0.2.1", "LAB-001"],
+  ["ONT serial", cstTarget.serial, "LAB-003"]
+]) {
+  lab.click("selectCustomer",expected === "LAB-001" ? "LAB-003" : "LAB-001");
+  lab.go("cst");
+  lab.click("cstTab", "Advanced Search");
+  lab.submit("cst-search", {key, mode:by});
+  assert.equal(S.active().id, expected, by);
+}
+lab.submit("cst-search", {key:"192.0.2.1", mode:"Username"});
+assert.equal(S.active().id, "LAB-003");
+check(/مفيش|No match/);
+lab.click("selectCustomer","LAB-001");
+lab.go("customer");
+lab.click("customerTab", "Consumption");
+lab.click("usageDetails");
+check(/Usage details/i,lab.dialog);
 lab.go("serial");
 lab.click("serialCompare");
 check(/Read both values/);
@@ -233,4 +254,24 @@ assert.match(resumed.root.innerHTML,/1 \/ 2/);
 assert.equal(resumed.window.FtthStore.data.ir.length,1);
 resumed.click("retry","outage-global");
 assert(!resumed.window.FtthStore.data.training["outage-global"]);
-console.log(`PASS: event-driven workflows, registry targets, and persistence across app reloads. ${seedControls.size} data-control types rendered on base routes.`);
+const scenarioStorage = new Map();
+const scenarioList = lab.window.FtthCases;
+assert.equal(scenarioList.length, 25);
+for (const item of scenarioList) {
+  const route = "#case/" + item.id;
+  let run = application(scenarioStorage, route);
+  const solutions = Array.from(item.steps, step => step[1].findIndex(option => option[1]));
+  for (const [index, selected] of solutions.entries()) {
+    assert(selected >= 0, item.id);
+    run.submit("answer", {answer:String(selected)});
+    run = application(scenarioStorage, route);
+    const saved = run.window.FtthStore.data.training[item.id];
+    assert.deepEqual(Array.from(saved.answers), solutions.slice(0, index + 1), item.id);
+    assert.equal(saved.complete, index === solutions.length - 1, item.id);
+  }
+  assert(run.root.innerHTML.includes(solutions.length + " / " + solutions.length), item.id);
+}
+const savedRuns = application(scenarioStorage, "#training").window.FtthStore.data.training;
+assert.equal(Object.keys(savedRuns).length, 25);
+assert(Object.values(savedRuns).every(state => state.complete));
+console.log(`PASS: event-driven workflows, registry targets, 25 scenario replays, and persistence across reloads. ${seedControls.size} data-control types rendered on base routes.`);

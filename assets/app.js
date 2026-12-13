@@ -23,7 +23,9 @@
 
   function dateLabel(seconds) {
     if (seconds === undefined) return "—";
-    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    const remainder = seconds % 60;
+    const label = Number.isInteger(seconds) ? String(remainder) : remainder.toFixed(3);
+    return Math.floor(seconds / 60) + ":" + label.padStart(Number.isInteger(seconds) ? 2 : 6, "0");
   }
 
   function toast(message) {
@@ -85,7 +87,7 @@
     }
     if (route === "case") {
       const item = safeCaseId(ctx.arg);
-      if (item) S.select(item.customer);
+      if (item) activateCustomer(item.customer);
     }
     document.body.classList.remove("mobile-nav");
     choice("#menu").setAttribute("aria-expanded", "false");
@@ -108,8 +110,10 @@
     }
   }
 
-  function selectCustomer(customerId) {
-    if (!S.select(customerId)) return;
+  function activateCustomer(customerId) {
+    const changed = active().id !== customerId;
+    if (!S.select(customerId)) return false;
+    if (!changed) return true;
     ctx.srDraft = null;
     ctx.srStage = null;
     ctx.requestService = null;
@@ -123,14 +127,23 @@
     ctx.serialReadings = null;
     ctx.outageMode = null;
     ctx.outageValues = null;
+    return true;
+  }
+
+  function selectCustomer(customerId) {
+    if (!activateCustomer(customerId)) return;
     S.record("Customer Lookup", "Customer selected", customerId);
     close();
     go("customer");
   }
 
+  function demoIP(customer) {
+    return customer.speed ? "192.0.2." + (1 + (Number(customer.id.split("-").at(-1)) - 1) % 253) : "";
+  }
+
   function cstCommand(command) {
     const c = active();
-    const ip = "192.0.2." + Number(c.id.split("-").at(-1));
+    const ip = demoIP(c);
     const records = {
       "Get Online Service": [["Service Status", c.status], ["Online Service", c.status === "Active" ? "Not Blocked" : "Blocked / Pending"], ["Main Plan", c.plan]],
       "Get all online values": [["ONT Serial", auditRules.serial(c, "online") || c.serial], ["PON", c.pon], ["LOS", c.los], ["Port State", c.speed ? "Up" : "Check status"]],
@@ -155,7 +168,8 @@
     } else if (records[command]) {
       S.record(command, "Mock query completed");
       const source = M.toolActions.nst.includes(command) ? "nstEvidence" :
-        ["Get all online values", "Get serial on port", "Get port speed"].includes(command) ? "system" : "cst";
+        ["Get all online values", "Get serial on port", "Get port speed"].includes(command) ? "system" :
+        command === "Check Availability" ? "cstAvailability" : "cst";
       update(command, "", source, records[command]);
     }
   }
@@ -360,15 +374,21 @@
     wiki({ query }) { ctx.wikiQuery = query; render(); },
     customers({ query }) { ctx.customerQuery = query; render(); },
     sources({ query, day }) { ctx.sourceQuery = query; ctx.sourceDay = day; render(); },
-    "cst-search"({ key }) {
+    "cst-search"({ key, mode = M.cstSearchModes[0] }) {
       const normalized = key.trim().toUpperCase();
-      const item = S.data.customers.find(record => [record.number,record.account,record.serial,record.id].includes(normalized));
-      if (!item) return update("Advanced Search", "مفيش سجل تجريبي مطابق للرقم ده.", "cst");
-      S.select(item.id);
-      ctx.availability = null;
-      ctx.requestService = null;
+      ctx.cstSearchMode = mode;
+      ctx.cstSearchKey = key;
+      const item = normalized && S.data.customers.find(record => {
+        const fields = {
+          "Customer number": [record.number], Username: [record.id + "@LAB.INVALID"],
+          "WAN IP": [demoIP(record)], "ONT serial": [record.serial]
+        };
+        return (fields[mode] || [record.number, record.account, record.serial, record.id]).includes(normalized);
+      });
+      if (!item) return update("Advanced Search", "مفيش سجل تجريبي مطابق لمفتاح البحث ده.", "cstAdvanced");
+      activateCustomer(item.id);
       S.record("Advanced Search", "Customer selected");
-      update("Advanced Search", "", "cst", [["Customer ID", item.id], ["Service Number", item.number], ["Technology", item.tech]], ["Customer 360", "customer"]);
+      update("Advanced Search", "", "cstAdvanced", [["Customer ID", item.id], ["Service Number", item.number], ["Technology", item.tech]], ["Customer 360", "customer"]);
     },
     sr(values) {
       ctx.srDraft = values;
@@ -579,6 +599,11 @@
     openCustomer() { go("customer"); },
     selectCustomer,
     customerTab(value) { ctx.customerTab = value; render(); },
+    usageDetails() {
+      const customer = active();
+      modal("Usage details", V.facts([["Customer", customer.id], ["Remaining quota", customer.quota + " GB"],
+        ["Renewal date", customer.renewal]]) + V.ref("cstUsageDetails"));
+    },
     cstTab(value) { ctx.cstTab = value; ctx.result = null; render(); },
     cstAction: cstCommand,
     serialRead(value) {

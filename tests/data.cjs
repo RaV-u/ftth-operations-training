@@ -10,7 +10,7 @@ const localStorage = {
 };
 const makeContext = () => {
   const context = vm.createContext({ window: {}, localStorage });
-  for (const file of ["data/sources.js","data/cases.js","assets/store.js","data/registry.js","data/audit-rules.js","data/coverage.js","assets/views.js"]) {
+  for (const file of ["data/sources.js","data/cases.js","assets/store.js","data/registry.js","data/audit-rules.js","data/coverage.js","data/visual-review.js","data/audit-summary.js","assets/views.js"]) {
     vm.runInContext(fs.readFileSync(path.resolve(__dirname,"..",file),"utf8"),context,{filename:file});
   }
   return context.window;
