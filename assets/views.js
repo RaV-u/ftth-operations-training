@@ -5,6 +5,8 @@ window.FtthViews = (() => {
   const sources = window.FtthSources;
   const model = window.FtthModel;
   const cases = window.FtthCases;
+  const registry = window.FtthRegistry;
+  const rules = window.FtthAuditRules;
   const text = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
@@ -12,9 +14,9 @@ window.FtthViews = (() => {
     ["Workspace", [["home", "Overview", "⌂"], ["customers", "Customer Lookup", "⌕"], ["customer", "Customer 360", "◉"], ["workbench", "My Workbench", "▦"]]],
     ["Systems", [["cst", "CST360", "⌁"], ["bss", "BSS", "▤"], ["tts", "TTS", "▧"], ["om", "OM Tool", "▱"], ["assia", "ASSIA", "∿"], ["hdm", "HDM", "▣"]]],
     ["Operations", [["subscription", "New Subscription", "+"], ["requests", "Customer Requests", "↔"], ["billing", "Billing & Payments", "▥"], ["physical", "Physical Cases", "△"], ["logical", "Logical Cases", "◇"], ["other", "Other Systems", "⊞"]]],
-    ["Study", [["training", "Training Mode", "▶"], ["wiki", "Wiki Guide", "▤"], ["sources", "Source Library", "□"], ["conflicts", "Source Conflicts", "≋"]]]
+    ["Study", [["training", "Training Mode", "▶"], ["wiki", "Wiki Guide", "▤"], ["sources", "Source Library", "□"], ["conflicts", "Source Conflicts", "≋"], ["registry", "Screen Registry", "▤"], ["coverage", "Source Coverage Dashboard", "◫"]]]
   ];
-  const labels = Object.fromEntries(nav.flatMap(([, items]) => items.map(([id, title]) => [id, title])).concat([["sr", "Service Request"], ["search", "Search Results"], ["case", "Training Mode"]]));
+  const labels = Object.fromEntries(nav.flatMap(([, items]) => items.map(([id, title]) => [id, title])).concat([["sr", "Service Request"], ["search", "Search Results"], ["case", "Training Mode"], ["adf", "ADF Status / Close Codes"], ["serial", "ONT Serial Comparison"], ["outage", "Outage Check"]]));
   const descriptions = {
     customer: "راجع تفاصيل الخدمة والباقة والبورت للعميل التجريبي.",
     cst: "اختبر Port Actions واقرأ نتائج NST وSession Logs على السجل المحدد.",
@@ -62,7 +64,8 @@ window.FtthViews = (() => {
   const progress = (completed, total) => `<progress aria-label="حالات مكتملة" value="${completed}" max="${total}"></progress>`;
 
   function navigation(route) {
-    const actual = route === "case" ? "training" : route === "sr" ? "bss" : route;
+    const related = { case: "training", sr: "bss", adf: "other", serial: "cst", outage: "physical" };
+    const actual = related[route] || route;
     return nav.map(([heading, entries]) => `<div class="nav-group"><p>${heading}</p>${entries.map(([id, label, symbol]) =>
       `<a href="#${id}"${actual === id ? ' aria-current="page"' : ""}><span aria-hidden="true">${symbol}</span>${label}</a>`
     ).join("")}</div>`).join("");
@@ -116,7 +119,7 @@ window.FtthViews = (() => {
   function customerProfile(ctx) {
     const c = S.active();
     const group = ctx.customerTab || "Overview";
-    const tabs = ["Overview", "Subscriber Information", "Account Information", "Port Status", "Consumption", "Top Applications"];
+    const tabs = ["Overview", "Subscriber Information", "Account Information", "Port Status", "Consumption", "Top Applications", ...Object.keys(model.customerRecordTabs)];
     const sections = {
       Overview: [["Main Plan", c.plan], ["Configured Speed", c.configured + " Mbps"], ["Attainable Speed", c.attainable + " Mbps"], ["Operational Speed", c.speed + " Mbps"], ["Remaining Quota", c.quota + " GB"], ["Renewal Date", c.renewal]],
       "Subscriber Information": [["Customer ID", c.id], ["Customer Name", c.name], ["Service Number", c.number], ["Customer Segment", c.segment], ["Service", c.service], ["Technology", c.tech]],
@@ -125,7 +128,25 @@ window.FtthViews = (() => {
       Consumption: [["Remaining Quota", c.quota + " GB"], ["Cycle", "Training cycle"], ["Renewal Date", c.renewal]],
       "Top Applications": [["Streaming", c.quota > 0 ? "52% · mock" : "—"], ["Web", c.quota > 0 ? "31% · mock" : "—"], ["Other", c.quota > 0 ? "17% · mock" : "—"]]
     };
-    return split(show(text(c.name), `<div class="label-row">${badge(c.status, tone(c.status))}${badge(c.tech)}${badge(c.service)}</div>${tabBar(tabs, group, "customer-tab")}${facts(sections[group])}${ref(group === "Consumption" ? "usage" : "cst")}`,
+    let body = sections[group] ? facts(sections[group]) : "";
+    if (["OM", "BSS Order"].includes(group)) {
+      body = table(["Order ID", "Service", "Current Activity", "Status"], S.data.orders.filter(item => item.customer === c.id).map(item =>
+        [`<button class="text-link" type="button" data-order="${text(item.id)}">${text(item.id)}</button>`,
+          text(item.service), text(item.activity), badge(item.status, tone(item.status))]));
+    }
+    if (group === "SR") {
+      body = table(["SR", "Sub Type", "Status"], S.data.sr.filter(item => item.customer === c.id).map(item =>
+        [`<button class="text-link" type="button" data-sr-id="${text(item.id)}">${text(item.id)}</button>`,
+          text(item.sub), badge(item.status, tone(item.status))]));
+    }
+    if (group === "TT" || group === "TTS") {
+      const technical = model.ticketProblems.slice(0, 6);
+      body = table(["Ticket Number", "Problem", "Status"], S.data.tt.filter(item => item.customer === c.id && (group === "TT" || technical.includes(item.type))).map(item =>
+        [`<button type="button" class="text-link" data-ticket="${text(item.id)}">${text(item.id)}</button>`,
+          text(item.type), badge(item.status, tone(item.status))]));
+    }
+    const source = model.customerRecordTabs[group] || (group === "Consumption" ? "usage" : "cst");
+    return split(show(text(c.name), `<div class="label-row">${badge(c.status, tone(c.status))}${badge(c.tech)}${badge(c.service)}</div>${tabBar(tabs, group, "customer-tab")}${body}${ref(source)}`,
       "profile-surface"), stack(show("Actions", actions(quiet("CST360", "cst"), quiet("BSS", "bss"), quiet("ASSIA", "assia"), quiet("HDM", "hdm"), quiet("OM Tool", "om"))),
       show("Customer Records", actions(quiet("Service Request", "sr"), quiet("Trouble Ticket", "tts"), quiet("Billing", "billing")))));
   }
@@ -139,14 +160,14 @@ window.FtthViews = (() => {
     const current = ctx.cstTab || "Port Actions";
     const c = S.active();
     const filtered = model.toolActions[groups[current]].filter(command => {
-      if (["Get serial on port", "Get port Attenuation", "Restart ONT"].includes(command)) return c.tech === "FTTH";
+      if (["Get serial on port", "Get port Attenuation", "Get port speed", "Restart ONT"].includes(command)) return c.tech === "FTTH";
       if (command === "Restart Port") return c.tech !== "FTTH";
       return true;
     });
     const controls = current === "Advanced Search"
       ? form("cst-search", fields(input("Service Number / Account Number / ONT Serial", "key", c.number, 'maxlength="32" required')) + actions(submit("Search")))
       : actions(...filtered.map(command => action(command, `data-cst-action="${text(command)}"`)));
-    return split(show("CST360 Actions", tabBar(Object.keys(groups), current, "cst-tab") + controls + ref("cst")),
+    return split(show("CST360 Actions", tabBar(Object.keys(groups), current, "cst-tab") + controls + (current === "Port Actions" && c.tech === "FTTH" ? actions(quiet("Compare ONT Serial", "serial")) : "") + ref(current === "NST" || current === "Logs" ? "nstEvidence" : "cst")),
       show("Result", result(ctx, "اختَر إجراء عشان تشوف نتيجته على الخط التجريبي.")));
   }
 
@@ -197,7 +218,7 @@ window.FtthViews = (() => {
     const current = ctx.ticketTab || "Quick Search";
     const tickets = S.data.tt.filter(item => matches(item.id + " " + item.customer + " " + item.type + " " + (S.data.customers.find(c => c.id === item.customer)?.number || ""), query) && (filter === "All" || filter === item.status));
     const search = form("tts-search", fields(input("Ticket Number / Customer / Service Number", "query", query, 'maxlength="32"'),
-      current === "Advanced Search" ? select("Ticket Status", "status", ["All", "Open", "In Progress", "Closed"], filter) : "") + actions(submit("Search"), create("New mock ticket", "new-ticket")));
+      current === "Advanced Search" ? select("Ticket Status", "status", ["All", ...model.ticketStates], filter) : "") + actions(submit("Search"), create("New mock ticket", "new-ticket")));
     const rows = tickets.map(t => [`<button class="text-link" type="button" data-ticket="${t.id}">${t.id}</button>`, text(t.customer), text(t.type), text(t.team), badge(t.status, tone(t.status))]);
     return show("Trouble Tickets", tabBar(["Quick Search", "Advanced Search"], current, "ticket-tab") + search + table(["Ticket Number", "Customer", "Problem", "Assignment", "Status"], rows) + ref("tickets"));
   }
@@ -227,7 +248,9 @@ window.FtthViews = (() => {
     const c = S.active();
     return split(show("CPE Information", facts([["CPE Type", c.tech === "FTTH" ? "GPON ONT" : "DSL CPE"], ["Device Status", c.status === "Active" ? "Reachable" : "Needs review"],
       ["SSID", c.ssid], ["Line Code", c.lineCode], ["Verification", c.verified ? "Verified (demo)" : "Pending"]]) +
-      actions(action(c.verified ? "Clear Verification" : "Confirm mock verification", 'data-hdm="verify"'), action("Reset CPE", 'data-hdm="reset"')) + ref("hdm")),
+      actions(action(c.verified ? "Clear Verification" : "Confirm mock verification", 'data-hdm="verify"'),
+        action("Reset CPE", 'data-hdm="reset"'), action("Get device basic info", 'data-hdm="basic"'),
+        action("Get number of connected devices", 'data-hdm="count"'), action("Get WLAN list", 'data-hdm="wlan"')) + ref("hdm")),
     show("Supported Actions", form("hdm", fields(select("Action", "operation", ["Wi-Fi Configuration", "Password Change", ...(c.tech === "FTTH" ? [] : ["Change Line Code"])], ctx.hdmOperation),
       ctx.hdmOperation === "Change Line Code" ? select("Line Code", "value", ["Auto", "VDSL", "ADSL"], c.lineCode) :
         ctx.hdmOperation === "Password Change" ? input("New demo password", "value", "", 'type="password" minlength="8" maxlength="32" autocomplete="new-password" required') :
@@ -238,7 +261,7 @@ window.FtthViews = (() => {
     const c = S.active();
     const available = ctx.availability;
     let register = "";
-    if (available?.ok) {
+    if (available?.ok && available.customer === c.id) {
       register = show("New Registration", form("register", fields(select("Order Type", "type", ["New Registration", "Migration"]), select("Rate Plan", "plan", available.service === "Fixed Voice" ? ["Voice Only"] : ["Home 30", "Home 70", "Home 100"])) +
         actions(submit("Create mock order"))) + ref("installation"));
     }
@@ -253,23 +276,10 @@ window.FtthViews = (() => {
     const service = ctx.requestService || c.service;
     const types = model.requestTypes[service];
     const request = types.includes(ctx.requestType) ? ctx.requestType : types[0];
-    const detail = {
-      "Change Speed": fields(select("Requested speed", "speed", ["30 Mbps", "70 Mbps", "100 Mbps", "200 Mbps"]),
-        select("Due Date", "due", ["Before Due Date", "On Due Date", "After Due Date"]),
-        select("Port / Card", "port", ["Supports requested speed", "Port Only", "Port + Card"])),
-      "Change Location": fields(select("Move type", "region", ["Same Governorate", "Between Governorates"])),
-      "Change Ownership": fields(select("Consent / documents", "documents", ["Pending review", "Present in scenario"])),
-      Cancellation: fields(select("Order Activity", "activity", ["WO Cancel Request", "Call Back to CRM"]), select("Purpose", "purpose", ["Change ISP", "Stop Service"])),
-      Usage: "",
-      "Change Package": fields(select("Offer type", "offer", ["Primary Offering", "Supplementary Offering"])),
-      "Change Data": fields(select("Field", "field", ["Mailing address", "Contact details"])),
-      "Change Phone Number": fields(select("Verification", "verification", ["Pending", "Verified in scenario"])),
-      "Modify Mobile Number": fields(select("Verification", "verification", ["Pending", "Verified in scenario"])),
-      "Convergent Operations": fields(select("Current products", "products", ["Fixed Voice Only", "Standalone FV + FBB"])),
-      Migration: fields(select("Current products", "products", ["Fixed Voice Only", "Standalone FV + FBB"]))
-    };
+    const values = ctx.requestValues?.type === request ? ctx.requestValues : {};
+    const detail = fields(...(model.requestFields[request] || []).map(([label, key, options]) => select(label, key, options, values[key])));
     return split(show("Request Classification", form("request", fields(select("Service", "service", Object.keys(model.requestTypes), service),
-      select("Request Type", "type", types, request)) + detail[request] + actions(submit("Review request"))) + ref("speed")),
+      select("Request Type", "type", types, request)) + detail + actions(submit("Review request"))) + ref("speed")),
       show("Request Review", result(ctx, "الطلب التجريبي بيعرض الفرع المناسب أو نقطة المراجعة المطلوبة.")));
   }
 
@@ -293,7 +303,7 @@ window.FtthViews = (() => {
       f.migration === "Yes" ? select("Logs after Effective Date", "effective", ["Unknown", "No", "Yes"], f.effective) : "",
       select("Last Log", "log", ["Accepted", "Reject: Wrong NAS Port ID", "Reject: Wrong Credentials", "No recent logs"], f.log || c.log),
       input("RX optical power (dBm)", "rx", f.rx ?? c.rx ?? "", 'type="number" min="-60" max="0" step="0.01"')) + actions(submit("Evaluate physical case"))) + ref("wcap")),
-      show("Case Route", result(ctx, "أكّد حالة الـOutage واللمبات عشان تقيّم الفرع.")));
+      show("Case Route", result(ctx, "أكّد حالة الـOutage واللمبات عشان تقيّم الفرع.") + actions(quiet("Open Outage Check", "outage"))));
   }
 
   function logical(ctx) {
@@ -311,9 +321,115 @@ window.FtthViews = (() => {
     return split(stack(show("IPTV", form("iptv", fields(select("Technology", "tech", ["FTTH", "VDSL", "SVDSL", "ADSL"], ctx.iptv?.tech || c.tech),
       input("Eligibility speed (Mbps)", "speed", ctx.iptv?.speed ?? c.attainable, 'type="number" min="0" max="1000" required'),
       select("Number of TVs", "sets", ["1", "2", "3"], ctx.iptv?.sets)) + actions(submit("Check IPTV scenario"))) + ref("iptv")),
-      show("FTTH Tools", actions(action("ADF Status / Close Codes", 'data-other="adf"'), action("UNMS Voice Only", 'data-other="voice"')))),
+      show("FTTH Tools", actions(action("ADF Status / Close Codes", 'data-other="adf"'), quiet("ADF Code Lookup", "adf"), action("UNMS Voice Only", 'data-other="voice"'), quiet("Outage Check", "outage")))),
       stack(show("Result", result(ctx, "جرّب IPTV أو افتح مسار ADF وUNMS.")), show("Study References",
         `<div class="link-stack">${ref("life")}${ref("system")}${ref("outage")}${ref("gaming")}${ref("concession")}</div>` + p("VAS وBranches وIVR متاحة كموضوعات في جرد Day 05. تفاصيل الشاشات الكاملة تحتاج المصدر الأصلي."))));
+  }
+
+  function serial(ctx) {
+    const c = S.active();
+    const readings = ctx.serialReadings?.customer === c.id ? ctx.serialReadings : {};
+    return split(show("CST360 · Port Actions", p(c.id + " · " + c.tech) +
+      (c.tech === "FTTH" ? actions(
+        action("Get all online values", 'data-serial-read="online"'),
+        action("Get serial on port", 'data-serial-read="port"'),
+        action("Compare ONT Serial", 'data-serial-compare', "primary")
+      ) + facts([["Get all online values", readings.online], ["Get serial on port", readings.port]]) :
+        note("شاشة المقارنة متاحة على سجل FTTH. اختَر عميل FTTH من Customer Lookup.")) + ref("system")),
+      show("Result", result(ctx, "اقرأ قيمة الـSerial من الإجراءين لنفس العميل.")));
+  }
+
+  function adf(ctx) {
+    const type = ctx.adfType || "Status Code";
+    return split(show("Code Lookup", form("adf", fields(select("Code Type", "type", Object.keys(rules.adfCodes), type),
+      select("Code", "code", Object.keys(rules.adfCodes[type]), ctx.adfCode || (type === "Status Code" ? "633" : "95"))) +
+      actions(submit("Look up code"), quiet("Open Trouble Tickets", "tts"))) + ref(type === "Status Code" ? "adfStatus" : "adfClose")),
+      show("Result", result(ctx, "حدد نوع الكود وبعدين اختَر الرقم من الجدول الخاص به.")));
+  }
+
+  function outage(ctx) {
+    const values = ctx.outageValues || {};
+    const isAllowed = ctx.outageMode === "global" && values.customer === S.active().id;
+    const inputForm = form("outage", fields(
+      select("CST360 / IR", "irStatus", ["Not checked", "Matching record", "No matching record"], values.irStatus),
+      select("Other line working on same path", "otherLine", ["Unknown", "Yes", "No"], values.otherLine),
+      input("No. affected customer", "affected", values.affected, 'type="number" min="1" max="128" step="1"')
+    ) + actions(submit("Evaluate Outage")));
+    const recordForm = isAllowed ? form("ir", fields(
+      input("Host Name", "host", "LAB-OLT-01", 'required maxlength="32"'),
+      input("OLT port", "port", "0/1/2", 'required maxlength="16"'),
+      select("Problem Type", "problem", ["Port Down"]), input("No. affected customer", "affected", values.affected, "readonly")
+    ) + actions(submit("Create mock IR record")) + ref("outageRecord")) : "";
+    const rows = S.data.ir.filter(item => item.customer === S.active().id).map(item =>
+      [text(item.id), text(item.host), text(item.port), text(item.affected), badge(item.status)]);
+    return split(stack(show("How To Detect Global", inputForm + ref("outageDecision")),
+      ...(recordForm ? [show("FTTH Global Add new record", recordForm)] : [])),
+      stack(show("Case Route", result(ctx, "طابق بيانات الخط والبورت قبل اختيار المسار.")),
+        show("IR Records", table(["IR", "Host Name", "OLT port", "Affected", "Status"], rows))));
+  }
+
+  function screenRegistry(ctx) {
+    const filter = ctx.registryFilter || {};
+    const systems = ["All", ...new Set(registry.map(screen => screen.system))];
+    const entries = registry.filter(screen => !filter.system || filter.system === "All" || filter.system === screen.system);
+    const rows = entries.flatMap(screen => {
+      const controls = screen.controls.length ? screen.controls : [{label: "—", type: "Reference"}];
+      return controls.filter(control =>
+        (!filter.target || filter.target === "All" || (filter.target === "Mapped in Workbench") === Boolean(control.destination)) &&
+        matches([screen.system, screen.title, control.label, control.options?.join(" ")].join(" "), filter.query || "")
+      ).map(control => {
+        const source = sources[control.source || screen.source];
+        const target = registry.find(candidate => candidate.id === control.destination);
+        return [text(screen.id), anchor(screen.title, screen.route), text(screen.system),
+          text(control.label), text(control.type),
+          text([control.condition, control.options?.join(" · ")].filter(Boolean).join(" | ")),
+          target ? anchor(target.title, target.route) : badge("Unresolved", "warn"),
+          text(control.sourceDestination || "Unverified"),
+          ref(control.source || screen.source) + `<br><small>${text(source?.pages || "—")}</small>`];
+      });
+    });
+    return show("Screen Registry", p("عمود Workbench بيعرض الوجهة داخل المحاكي. وجهة النظام الأصلي تحتاج دليل مستقل على الانتقال نفسه.") +
+      form("registry", fields(select("System", "system", systems, filter.system),
+        select("Destination", "target", ["All", "Mapped in Workbench", "Unresolved"], filter.target),
+        input("Search screens and controls", "query", filter.query, 'maxlength="80"')) + actions(submit("Filter registry"))) +
+      table(["ID", "Screen", "System", "Control", "Type", "Condition / Options", "Workbench Destination", "Original Destination", "Source / Page"], rows));
+  }
+
+  function sourceCoverage() {
+    const audit = window.FtthCoverage;
+    const controls = registry.flatMap(item => item.controls);
+    const mapped = controls.filter(item => item.destination).length;
+    const evidenced = new Set(controls.filter(item => item.sourceDestination).map(item => [item.source, item.label, item.sourceDestination].join("|"))).size;
+    const conflicts = window.FtthConflicts.filter(item => item.result !== "فجوة تغطية").length;
+    const duration = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60]
+      .map(part => String(part).padStart(2, "0")).join(":");
+    const format = value => new Intl.NumberFormat("en-US").format(value);
+    const sum = key => audit.videos.reduce((total, item) => total + (item[key] || 0), 0);
+    return stack(show("Audit Summary", facts([
+      ["Historically indexed PDFs", format(audit.pdf.indexed)],
+      ["Known indexed pages (lower bound)", format(audit.pdf.knownPages)],
+      ["PDFs without confirmed page totals", format(audit.pdf.unknownPageTotals)],
+      ["Original PDFs accessed in this audit", format(audit.pdf.accessed)],
+      ["Original PDF pages reviewed", format(audit.pdf.reviewedPages)],
+      ["Original PDFs fully reviewed", format(audit.pdf.completed)],
+      ["Screen recordings decoded", format(audit.videos.length)],
+      ["Recording duration", duration(sum("duration"))],
+      ["Decoded original frames", format(sum("frames"))],
+      ["Extracted candidate snapshots", format(sum("candidates"))],
+      ["High-resolution OCR snapshots", format(sum("ocr"))],
+      ["Registered screens", format(registry.length)],
+      ["Mapped Workbench controls", format(mapped)],
+      ["Unresolved Workbench controls", format(controls.length - mapped)],
+      ["Original transitions confirmed", format(evidenced)],
+      ["Source Conflicts", format(conflicts)]
+    ]) + note("فك كل الإطارات وتحديد لقطات الاختلاف مرحلة تحليل آلي. عدد الشاشات المؤكدة منفصل عن لقطات التغيير المرشحة، وصفحات PDF تُحسب عند مراجعة الأصل.") +
+      actions(quiet("Screen Registry", "registry"), quiet("Source Conflicts", "conflicts"))),
+      show("Recording Coverage", table(["Recording", "Duration", "Decoded frames", "PTS indexed", "Candidates", "OCR", "Review status"],
+        audit.videos.map(v => [text(v.name), text(duration(v.duration)), text(format(v.frames)), text(format(v.timed)),
+          text(format(v.candidates)), text(format(v.ocr)), badge(v.status)]))),
+      show("Drive / SharePoint Sessions", table(["Day", "SharePoint recordings", "Drive recordings", "Content verification"],
+        audit.sessions.map(row => row.map(text)))),
+      show("Original PDF verification", table(["PDF", "Reported page count", "Pages visually checked", "Access / review"], audit.originals.map(row => row.map(text)))));
   }
 
   function training(ctx) {
@@ -409,7 +525,7 @@ window.FtthViews = (() => {
   }
 
   const pages = { home, customers, customer: customerProfile, cst, bss, workbench, sr, tts, om, assia, hdm,
-    subscription, requests, billing, physical, logical, other, training, case: lesson, wiki, sources: library, conflicts, search };
+    subscription, requests, billing, physical, logical, other, adf, serial, outage, training, case: lesson, wiki, sources: library, registry: screenRegistry, coverage: sourceCoverage, conflicts, search };
 
   function page(route, ctx) {
     return (route === "home" ? "" : `<header class="page-heading"><div><h1>${text(labels[route])}</h1>${descriptions[route] ? p(descriptions[route]) : ""}</div>${route === "workbench" ? action("Reset Demo Data", 'data-dialog="reset"') : ""}</header>`)

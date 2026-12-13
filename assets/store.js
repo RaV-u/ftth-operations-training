@@ -33,14 +33,14 @@ window.FtthStore = (() => {
       tt: [{ id: "TT-001", customer: "LAB-002", type: "Logical Instability", team: "NOC", status: "Open", notes: ["تذكرة سابقة للتدريب."] }],
       orders: [
         { id: "ORD-001", customer: "LAB-005", type: "New Registration", service: "Fixed Voice", activity: "Survey", status: "In Progress", error: "—", timeout: "Yes", notes: ["Survey قيد المتابعة."] },
-        { id: "ORD-002", customer: "LAB-005", type: "New Registration", service: "FBB", activity: "Awaiting FV", status: "Pending", error: "—", timeout: "No", notes: ["مرتبط بالطلب ORD-001."] },
+        { id: "ORD-002", parentOrderId: "ORD-001", customer: "LAB-005", type: "New Registration", service: "FBB", activity: "Awaiting FV", status: "Pending", error: "—", timeout: "No", notes: ["مرتبط بالطلب ORD-001."] },
         { id: "ORD-003", customer: "LAB-006", type: "Cancellation", service: "FBB", activity: "WO Cancel Request", status: "In Progress", error: "—", timeout: "No", notes: ["طلب إلغاء تجريبي."] }
       ],
       payments: [
         { id: "PAY-001", customer: "LAB-001", channel: "Cash", status: "Posted", amount: 400 },
         { id: "PAY-004", customer: "LAB-004", channel: "Electronic", status: "Not posted", amount: 250 }
       ],
-      activity: [], training: {}
+      ir: [], activity: [], training: {}
     };
   }
 
@@ -48,7 +48,7 @@ window.FtthStore = (() => {
   let data = seed();
   try {
     const raw = JSON.parse(localStorage.getItem(key) || "null");
-    if (raw?.version === 2 && raw.customers?.length && raw.training && Array.isArray(raw.activity)) data = raw;
+    if (raw?.version === 2 && raw.customers?.length && raw.training && Array.isArray(raw.activity)) data = { ...raw, ir: Array.isArray(raw.ir) ? raw.ir : [] };
   } catch (error) {
     storageAvailable = error.name === "SyntaxError";
   }
@@ -113,6 +113,30 @@ window.FtthStore = (() => {
 })();
 
 window.FtthModel = {
+  customerRecordTabs: { OM: "cstOrders", TT: "cstRequests", SR: "cstRequests", TTS: "cstHistory", "BSS Order": "cstHistory" },
+  ticketStates: ["Open", "In Progress", "Closed"],
+  ticketTeams: ["NOC", "FO-Fiber", "FTTH Field Support", "Back Office", "Billing", "UNMS"],
+  ticketProblems: ["Logical Instability", "Slowness", "Browsing All Sites", "WCAP", "High Attenuation",
+    "Data & Voice Down", "Payment Not Clear", "Installation Delay"],
+  orderActivities: ["Survey", "Home Visit", "Awaiting FV", "Network Activation", "IM Update",
+    "WO Cancel Request", "Call Back to CRM", "Completed"],
+  orderStates: ["Pending", "In Progress", "Abnormal", "Completed", "Cancelled"],
+  requestFields: {
+    "Change Speed": [
+      ["Requested speed", "speed", ["30 Mbps", "70 Mbps", "100 Mbps", "200 Mbps"]],
+      ["Due Date", "due", ["Before Due Date", "On Due Date", "After Due Date"]],
+      ["Port / Card", "port", ["Supports requested speed", "Port Only", "Port + Card"]]
+    ],
+    "Change Location": [["Move type", "region", ["Same Governorate", "Between Governorates"]]],
+    "Change Ownership": [["Consent / documents", "documents", ["Pending review", "Present in scenario"]]],
+    Cancellation: [["Order Activity", "activity", ["WO Cancel Request", "Call Back to CRM"]], ["Purpose", "purpose", ["Change ISP", "Stop Service"]]],
+    "Change Package": [["Offer type", "offer", ["Primary Offering", "Supplementary Offering"]]],
+    "Change Data": [["Field", "field", ["Mailing address", "Contact details"]]],
+    "Change Phone Number": [["Verification", "verification", ["Pending", "Verified in scenario"]]],
+    "Modify Mobile Number": [["Verification", "verification", ["Pending", "Verified in scenario"]]],
+    "Convergent Operations": [["Current products", "products", ["Fixed Voice Only", "Standalone FV + FBB"]]],
+    Migration: [["Current products", "products", ["Fixed Voice Only", "Standalone FV + FBB"]]]
+  },
   srTypes: {
     FBB: {
       "FBB Tech Problem": {
@@ -130,7 +154,7 @@ window.FtthModel = {
     }
   },
   toolActions: {
-    port: ["Get Online Service", "Get all online values", "Get serial on port", "Get port Attenuation", "Get MAC Address", "Get Customer IP", "Get Logs", "Restart ONT", "Restart Port"],
+    port: ["Get Online Service", "Get all online values", "Get serial on port", "Get port Attenuation", "Get port speed", "Get MAC Address", "Get Customer IP", "Get Logs", "Restart ONT", "Restart Port"],
     nst: ["Query AAA Session", "LDAP Profile", "Session Logs"],
     super: ["Get Suspension History", "Consumption Details", "Check Availability"],
     advanced: ["Advanced Search"],

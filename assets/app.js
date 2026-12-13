@@ -4,6 +4,7 @@
   const S = window.FtthStore;
   const V = window.FtthViews;
   const M = window.FtthModel;
+  const auditRules = window.FtthAuditRules;
   const cases = window.FtthCases;
   const sources = window.FtthSources;
   const root = document.querySelector("#workspace");
@@ -14,10 +15,7 @@
   let prevRoute = "";
   let toastTimer;
   let dialogOrigin;
-  const options = ["Open", "In Progress", "Closed"];
-  const teams = ["NOC", "FO-Fiber", "FTTH Field Support", "Back Office", "Billing", "UNMS"];
-  const activities = ["Survey", "Home Visit", "Awaiting FV", "Network Activation", "IM Update", "WO Cancel Request", "Call Back to CRM", "Completed"];
-  const orderStates = ["Pending", "In Progress", "Abnormal", "Completed", "Cancelled"];
+  const { ticketStates: options, ticketTeams: teams, ticketProblems, orderActivities: activities, orderStates } = M;
   const safeCaseId = id => cases.find(item => item.id === id);
   const active = () => S.active();
   const getFields = form => Object.fromEntries(new FormData(form));
@@ -81,6 +79,10 @@
     try { ctx.arg = decodeURIComponent(arg || ""); } catch { ctx.arg = ""; }
     ctx.result = null;
     ctx.payment = null;
+    if (route === "tts" && ctx.arg === "duplicated-ont") {
+      ctx.ticketQuery = "";
+      ctx.ticketFilter = "All";
+    }
     if (route === "case") {
       const item = safeCaseId(ctx.arg);
       if (item) S.select(item.customer);
@@ -112,11 +114,15 @@
     ctx.srStage = null;
     ctx.requestService = null;
     ctx.requestType = null;
+    ctx.requestValues = null;
     ctx.physicalForm = null;
     ctx.availability = null;
     ctx.payment = null;
     ctx.hdmOperation = null;
     ctx.customerTab = null;
+    ctx.serialReadings = null;
+    ctx.outageMode = null;
+    ctx.outageValues = null;
     S.record("Customer Lookup", "Customer selected", customerId);
     close();
     go("customer");
@@ -127,8 +133,9 @@
     const ip = "192.0.2." + Number(c.id.split("-").at(-1));
     const records = {
       "Get Online Service": [["Service Status", c.status], ["Online Service", c.status === "Active" ? "Not Blocked" : "Blocked / Pending"], ["Main Plan", c.plan]],
-      "Get all online values": [["ONT Serial", c.serial], ["PON", c.pon], ["LOS", c.los], ["Port State", c.speed ? "Up" : "Check status"]],
-      "Get serial on port": [["Registered Serial", c.serial]],
+      "Get all online values": [["ONT Serial", auditRules.serial(c, "online") || c.serial], ["PON", c.pon], ["LOS", c.los], ["Port State", c.speed ? "Up" : "Check status"]],
+      "Get serial on port": [["Registered Serial", auditRules.serial(c, "port") || c.serial]],
+      "Get port speed": [["Configured Speed", c.configured + " Mbps"], ["Operational Speed", c.speed + " Mbps"], ["Attainable Speed", c.attainable + " Mbps"]],
       "Get port Attenuation": [["RX optical power", c.rx === null ? "Unavailable" : c.rx + " dBm"]],
       "Get MAC Address": [["MAC Address", "02:00:00:00:01:" + Number(c.id.split("-").at(-1)).toString(16).padStart(2, "0")]],
       "Get Customer IP": [["WAN IP", c.speed ? ip : "No active IP"]],
@@ -147,7 +154,9 @@
         [["Result", "Mock restart completed"], ["Restart count", c.restarts], ["Last known log", c.log]], ["Create Service Request", "sr"]);
     } else if (records[command]) {
       S.record(command, "Mock query completed");
-      update(command, "", "cst", records[command]);
+      const source = M.toolActions.nst.includes(command) ? "nstEvidence" :
+        ["Get all online values", "Get serial on port", "Get port speed"].includes(command) ? "system" : "cst";
+      update(command, "", source, records[command]);
     }
   }
 
@@ -189,7 +198,7 @@
     const item = S.data.tt.find(t => t.id === id);
     if (!item) return;
     modal("Ticket Details · " + id, V.facts([["Customer", item.customer], ["Problem", item.type], ["Status", item.status]]) +
-      V.form("ticket-update", `<input type="hidden" name="id" value="${id}">` + V.fields(V.select("Ticket Status", "status", options, item.status),
+      (item.title ? V.facts([["Ticket Title", item.title]]) : "") + V.form("ticket-update", `<input type="hidden" name="id" value="${id}">` + V.fields(V.select("Ticket Status", "status", options, item.status),
         V.select("Assignment", "team", teams, item.team)) + V.textarea("Add Comment", "note") +
         V.actions(V.submit("Update ticket"), V.ref("tickets"))) +
       `<h3>Comments</h3><ul class="comments">${item.notes.map(note => `<li dir="auto">${V.text(note)}</li>`).join("")}</ul>`);
@@ -226,9 +235,10 @@
         V.select("Service", "service", ["FBB", "Fixed Voice", "Convergent"])) + V.actions(V.submit("Create mock customer"))));
     }
     if (name === "new-ticket") {
+      const duplicated = ctx.arg === "duplicated-ont" && active().tech === "FTTH";
       modal("Create Mock Trouble Ticket", V.p(active().id + " · " + active().number) + V.form("new-ticket",
-        V.fields(V.select("Problem", "type", ["Logical Instability", "Slowness", "Browsing All Sites", "WCAP", "High Attenuation", "Data & Voice Down", "Payment Not Clear", "Installation Delay"]),
-          V.select("Assignment", "team", teams)) + V.textarea("Description", "note", true) + V.actions(V.submit("Create mock ticket"))));
+        (duplicated ? V.facts([["Ticket Title", "Duplicated ONT ID"]]) + V.ref("duplicatedOnt") : "") + V.fields(V.select("Problem", "type", ticketProblems, duplicated ? "WCAP" : undefined),
+          V.select("Assignment", "team", teams, duplicated ? "FTTH Field Support" : undefined)) + V.textarea("Description", "note", true) + V.actions(V.submit("Create mock ticket"))));
     }
   }
 
@@ -288,6 +298,7 @@
     const c = active();
     ctx.requestService = values.service;
     ctx.requestType = values.type;
+    ctx.requestValues = values;
     const { type } = values;
     if (type === "Change Speed") {
       const fits = parseInt(values.speed, 10) <= c.attainable;
@@ -307,7 +318,45 @@
     return update(type, "راجع بيانات الطلب وصلاحية التحقق قبل تسجيل متابعة تجريبية.", source, Object.entries(values).filter(([key]) => !["service", "type"].includes(key)), ["Create mock SR", "sr"]);
   }
 
+  function evaluateOutage(values) {
+    ctx.outageValues = { ...values, customer: active().id };
+    const mode = auditRules.outage(values);
+    ctx.outageMode = mode;
+    const outcomes = {
+      existing: ["Outage Follow-up", "راجع سجل IR الموجود لنفس البورت قبل فتح تذكرة فردية.", "outageDecision", ["Open Physical Cases", "physical"]],
+      individual: ["Individual case", "المعطيات في المثال تشير للمسار الفردي. راجع حالة LOS وPON في Physical Cases.", "outageDecision", ["Open Physical Cases", "physical"]],
+      global: ["Global outage", "المعطيات مطابقة لفرع العطل الجماعي في المثال. سجّل بيانات البورت في IR التجريبي.", "outageRecord"],
+      review: ["Check Outage", "أكّد نتيجة البحث وحالة بقية الخطوط وعددها قبل تحديد الفرع.", "outageDecision"]
+    };
+    const [title, message, source, link] = outcomes[mode];
+    update(title, message, source, null, link);
+  }
+
   const forms = {
+    registry(values) { ctx.registryFilter = values; render(); },
+    adf({ type, code }) {
+      const entry = auditRules.adf(type, code);
+      if (!entry) return;
+      ctx.adfType = type;
+      ctx.adfCode = code;
+      update(type + " " + code, "", type === "Status Code" ? "adfStatus" : "adfClose",
+        [["Code Type", type], ["Code", code], ["Meaning", entry.meaning]], ["Open Trouble Tickets", "tts"]);
+    },
+    outage: evaluateOutage,
+    ir({ host, port, problem }) {
+      const activeId = active().id;
+      if (ctx.outageMode !== "global" || ctx.outageValues?.customer !== activeId) return;
+      const hostName = host.trim().toUpperCase();
+      const portNumber = port.trim();
+      if (!hostName || !portNumber) return toast("اكتب Host Name وOLT port من بيانات التدريب.");
+      const exists = S.data.ir.find(item => item.host === hostName && item.port === portNumber && item.status === "Open");
+      if (exists) return update("IR Record", "فيه سجل مفتوح لنفس البورت.", "outageRecord", [["IR", exists.id], ["Status", exists.status]]);
+      const item = { id: S.id("IR"), customer: activeId, host: hostName, port: portNumber,
+        problem, affected: Number(ctx.outageValues.affected), status: "Open" };
+      S.data.ir.unshift(item);
+      S.record("IR Record", item.id, activeId);
+      update("IR Record", "تم تسجيل العطل التجريبي لنفس البورت.", "outageRecord", [["IR", item.id], ["Status", item.status]]);
+    },
     wiki({ query }) { ctx.wikiQuery = query; render(); },
     customers({ query }) { ctx.customerQuery = query; render(); },
     sources({ query, day }) { ctx.sourceQuery = query; ctx.sourceDay = day; render(); },
@@ -347,7 +396,8 @@
     },
     "new-ticket"({ type, note, team }) {
       if (!note.trim()) return toast("اكتب وصفًا تجريبيًا للتذكرة.");
-      const item = { id: S.id("TT"), customer: active().id, type, team, status: "Open", notes: [note.trim()] };
+      const duplicated = ctx.arg === "duplicated-ont" && type === "WCAP" && team === "FTTH Field Support";
+      const item = { id: S.id("TT"), customer: active().id, title: duplicated ? "Duplicated ONT ID" : "", type, team, status: "Open", notes: [note.trim()] };
       S.data.tt.unshift(item);
       S.record("Trouble Ticket", item.id + " · " + type);
       ctx.ticketQuery = "";
@@ -378,13 +428,12 @@
       }
       Object.assign(item, { activity, status, error: error.trim() || "—", timeout });
       if (note.trim()) item.notes.push(note.trim());
-      if (item.service === "Fixed Voice" && status === "Completed") {
-        const fbb = S.data.orders.find(o => o.customer === item.customer && o.activity === "Awaiting FV");
-        if (fbb) {
-          fbb.activity = "Network Activation";
-          fbb.status = "In Progress";
-          fbb.notes.push("اكتمل أمر Fixed Voice المرتبط.");
-        }
+      const fbb = auditRules.dependentOrder(S.data.orders, item);
+      if (fbb) {
+        fbb.parentOrderId = item.id;
+        fbb.activity = "Network Activation";
+        fbb.status = "In Progress";
+        fbb.notes.push("اكتمل أمر Fixed Voice المرتبط.");
       }
       S.record("Order Update", id + " · " + status, item.customer);
       close(); render(); toast("تم تحديث " + id);
@@ -425,6 +474,7 @@
       if (availability.service === "Convergent" && type === "New Registration") {
         first.service = "Fixed Voice";
         const dependent = create("FBB", "Awaiting FV", "Pending");
+        dependent.parentOrderId = first.id;
         dependent.notes.push("مرتبط بالطلب " + first.id);
         S.data.orders.unshift(dependent);
       }
@@ -452,7 +502,7 @@
       ctx.iptv = values;
       const { tech, speed, sets } = values;
       const message = tech === "ADSL" ? "ADSL خارج نطاق IPTV في المثال المرجعي." :
-        tech === "VDSL" && Number(speed) < 28 ? "أقل من أهلية VDSL المعتادة في السلايد. راجع الفرع الخاص بتأثير السرعة." :
+        tech === "VDSL" && Number(speed) < 28 ? "أقل من أهلية VDSL المعتادة 28 Mbps في السلايد. راجع الفرع الخاص بتأثير السرعة." :
           "التقنية مناسبة في الحالة التدريبية. كل شاشة تحتاج STB.";
       update("IPTV Eligibility", message, "iptv", [["Technology", tech], ["Eligibility speed", speed + " Mbps"], ["STB count", tech === "ADSL" ? "—" : sets]]);
     },
@@ -492,12 +542,20 @@
       toast("تم تجهيز " + ctx.localFiles.size + " ملف محلي");
       render();
     }
+    if (form?.dataset.form === "adf" && field.name === "type") {
+      ctx.adfType = values.type;
+      ctx.adfCode = null;
+      ctx.result = null;
+      render();
+      root.querySelector('select[name="type"]')?.focus();
+    }
     if (form?.dataset.form === "sr" && ["lob", "type", "category", "sub", "motive"].includes(field.name)) {
       ctx.srDraft = values; render(); root.querySelector(`select[name="${field.name}"]`)?.focus();
     }
     if (form?.dataset.form === "request" && ["service", "type"].includes(field.name)) {
       ctx.requestService = values.service;
       ctx.requestType = values.type;
+      ctx.requestValues = null;
       ctx.result = null;
       render();
       root.querySelector(`select[name="${field.name}"]`)?.focus();
@@ -523,6 +581,27 @@
     customerTab(value) { ctx.customerTab = value; render(); },
     cstTab(value) { ctx.cstTab = value; ctx.result = null; render(); },
     cstAction: cstCommand,
+    serialRead(value) {
+      const customer = active();
+      const reading = auditRules.serial(customer, value);
+      if (!reading) return;
+      if (ctx.serialReadings?.customer !== customer.id) ctx.serialReadings = { customer: customer.id };
+      ctx.serialReadings[value] = reading;
+      ctx.result = null;
+      render();
+    },
+    serialCompare() {
+      const customer = active();
+      const state = ctx.serialReadings;
+      if (!state?.online || !state.port || state.customer !== customer.id) {
+        return update("Read both values", "اعمل القراءتين لنفس العميل قبل المقارنة.", "system");
+      }
+      const mismatch = state.online !== state.port;
+      update(mismatch ? "Duplicated ONT ID" : "Matching ONT Serial",
+        mismatch ? "راجع فرع WCAP وافتح نموذج التذكرة المعبّأ للتدريب." : "القراءتان متطابقتان في الحالة التجريبية.",
+        mismatch ? "duplicatedOnt" : "system", [["Online Serial", state.online], ["Port Serial", state.port]],
+        mismatch ? ["Open Trouble Tickets", "tts/duplicated-ont"] : null);
+    },
     ticketTab(value) { ctx.ticketTab = value; ctx.ticketFilter = "All"; render(); },
     ticket: openTicket,
     order: openOrder,
@@ -578,6 +657,16 @@
         c.verified = !c.verified;
         S.record("HDM Verification", c.verified ? "Verified (demo)" : "Verification cleared");
         return update("Verification", c.verified ? "تم تأكيد التحقق للتدريب." : "تم مسح التحقق التجريبي.", "hdm");
+      }
+      if (["basic", "count", "wlan"].includes(value)) {
+        const reachable = c.status === "Active";
+        const items = {
+          basic: ["Get device basic info", [["CPE Type", c.tech === "FTTH" ? "GPON ONT" : "DSL CPE"], ["Device Status", reachable ? "Reachable" : "Needs review"], ["Serial", c.serial]]],
+          count: ["Get number of connected devices", [["Connected devices", reachable ? "2 · mock" : "Unavailable"]]],
+          wlan: ["Get WLAN list", [["SSID", reachable ? c.ssid : "Unavailable"], ["Connected mock devices", reachable ? "LAB-DEVICE-01, LAB-DEVICE-02" : "Unavailable"]]]
+        };
+        const [title, details] = items[value];
+        return update(title, "نتيجة من سجل الجهاز التجريبي.", "hdmView", details);
       }
       if (!c.verified) return update("Verification required", "أكّد التحقق التجريبي قبل Reset CPE.", "hdm");
       c.restarts++;

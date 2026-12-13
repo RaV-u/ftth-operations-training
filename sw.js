@@ -1,8 +1,8 @@
 "use strict";
 
-const CACHE = "ftth-workbench-v2.0.1";
+const CACHE = "ftth-workbench-v2.1.0";
 const files = ["./", "./index.html", "./assets/workbench.css", "./data/sources.js", "./data/cases.js",
-  "./assets/store.js", "./assets/views.js", "./assets/app.js"];
+  "./data/registry.js", "./data/audit-rules.js", "./data/coverage.js", "./assets/store.js", "./assets/views.js", "./assets/app.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

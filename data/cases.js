@@ -109,3 +109,102 @@ window.FtthCases = [
     ]
   }
 ];
+
+window.FtthCases.push(
+  {
+    id: "outage-global", title: "How To Detect Global", type: "Physical", customer: "LAB-003", level: "متقدم",
+    brief: "البحث في CST360 وIR مظهرش سجل مطابق. تحققت من نفس البورت، وفيه 3 خطوط Out of Service ومفيش خط In Service.",
+    steps: [
+      ["إيه القرار في المثال؟", [["Global outage", true], ["Individual case"], ["Payment Not Clear"]], "في الشريحة، ثلاثة خطوط أو أكثر على البورت وكلها خارج الخدمة تتبع المسار الجماعي.", "outage", "outageDecision"],
+      ["إيه اللي تستخدمه في IR Record؟", [["Host Name وOLT port بعد مطابقتهم", true], ["رقم الدفع وقناة التحصيل"], ["اسم شبكة Wi-Fi"]], "بيانات العطل الجماعي مرتبطة بالبورت. نموذج التدريب يحفظ سجلًا تجريبيًا واحدًا لكل بورت مفتوح.", "outage", "outageRecord"]
+    ]
+  },
+  {
+    id: "outage-individual", title: "Outage · Individual case", type: "Physical", customer: "LAB-003", level: "متوسط",
+    brief: "مفيش IR مطابق، وفيه خط In Service على نفس البورت اللي عليه العميل.",
+    steps: [
+      ["إيه المسار الأول اللي تفحصه؟", [["Individual case", true], ["Global outage تلقائيًا"], ["Change Speed"]], "وجود خط شغّال على المسار نفسه يوجّه لفحص الحالة الفردية في الشريحة.", "outage", "outageDecision"],
+      ["بعدها تراجع إيه؟", [["LOS وPON على خط العميل", true], ["عرض IPTV للخط اللي شغّال"], ["كود غلق ADF في تذكرة مختلفة"]], "ارجع للحالة الفيزيائية على نفس عميل الشكوى.", "physical", "down"]
+    ]
+  },
+  {
+    id: "duplicated-ont", title: "Duplicated ONT ID", type: "Tools", customer: "LAB-003", level: "متقدم",
+    brief: "القيمة الظاهرة في Get all online values مختلفة عن Get serial on port لنفس الخط التجريبي.",
+    steps: [
+      ["تحدد الاختلاف بإيه؟", [["قارن قيمة Serial في الإجراءين لنفس العميل", true], ["قارن اسم شبكة Wi-Fi برقم الهاتف"], ["راجع رقم الدفع فقط"]], "الشريحة تعرض الإجراءين جنب بعض داخل Port actions.", "serial", "system"],
+      ["إعداد التذكرة الوارد في المثال؟", [["Duplicated ONT ID · WCAP · Open · FTTH Field Support", true], ["Installation Delay · Closed · Billing"], ["Logical Instability · Closed · NOC"]], "صفحة TTS Action في المصدر توضح العنوان والمشكلة والحالة والفريق.", "tts", "duplicatedOnt"]
+    ]
+  },
+  {
+    id: "adf-visit", title: "ADF · Status Code and Close Code", type: "Tools", customer: "LAB-003", level: "متوسط",
+    brief: "في لقطة ADF الأولى شفت 633 داخل Status Code. في تذكرة أخرى ظهر 95 داخل Close Code.",
+    steps: [
+      ["إيه معنى 633 في Status Code؟", [["FTTH-Visit Scheduled", true], ["Customer postponed visit"], ["Network Activation"]], "راجع جدول Status Code الذي يعرض مرحلة التذكرة.", "adf", "adfStatus"],
+      ["إيه معنى 95 في Close Code؟", [["Customer postponed visit", true], ["FTTH-Visit Scheduled"], ["Missing technical & commercial data"]], "Close Code يصف نتيجة الغلق. لازم تعرف نوع العمود قبل تفسير الرقم.", "adf", "adfClose"]
+    ]
+  },
+  {
+    id: "nst-session", title: "NST · Read AAA and Session Logs", type: "Tools", customer: "LAB-002", level: "أساسي",
+    brief: "العميل بيبلغ عن فصل متكرر. محتاج تعرف وضع الجلسة وتوقيتها قبل أي إعادة تشغيل.",
+    steps: [
+      ["أنهي إجراء يعرض بيانات الجلسة وWAN IP؟", [["Query AAA Session", true], ["Get serial on port"], ["Billing Inquiry"]], "استخدم نتيجة AAA عند مقارنة حالة الجلسة.", "cst", "nstEvidence"],
+      ["أنهي جزء يفيد في مقارنة مواعيد الفصل؟", [["Session Logs", true], ["Configure SSID"], ["STB count"]], "راجع مواعيد الاتصال والانقطاع في Session Logs.", "cst", "logical9"]
+    ]
+  },
+  {
+    id: "registration-eligibility", title: "New Subscription · Availability", type: "Orders", customer: "LAB-005", level: "أساسي",
+    brief: "متقدم جديد اشتراطه خط FBB. نتيجة Coverage في اللاب ظهرت Survey Required.",
+    steps: [
+      ["هل تفتح New Registration فورًا في الحالة التدريبية؟", [["أراجع نتيجة Survey والجاهزية قبل التسجيل", true], ["أعمل Restart للـONT"], ["أسجل Order Completed"]], "الشاشة تفصل Check Availability عن New Registration وتطلب نتيجة جاهزية للتسجيل.", "subscription", "signup"],
+      ["لما الأوردر يتسجل، تتابعه منين؟", [["OM Tool → Order Query", true], ["HDM → Change Line Code"], ["Source Conflicts"]], "من OM شوف Current Activity وحالة الطلب.", "om", "installation"]
+    ]
+  },
+  {
+    id: "data-voice-down", title: "Data & Voice Down · LOS Red", type: "Physical", customer: "LAB-003", level: "متوسط",
+    brief: "الإنترنت والصوت متوقفين في نفس الوقت، وLOS أحمر وPON مطفّية.",
+    steps: [
+      ["إيه أول فرع لازم تستبعده مع مراجعة الفاتورة؟", [["Outage على نفس المسار", true], ["Change Package"], ["Unable to Connect to Wireless فقط"]], "راجع وجود عطل معروف على مسار الخط قبل تصعيد حالة فردية.", "outage", "down"],
+      ["لو Outage غير موجود والفاتورة مسددة، تفتح إيه؟", [["Physical Cases → Data & Voice Down", true], ["IPTV Details فقط"], ["Payment Not Clear"]], "جمع الشكويين مع المؤشرات دي يوجّه إلى مسار الحالة الفيزيائية.", "physical", "down"]
+    ]
+  },
+  {
+    id: "slowness-throughput", title: "Slowness · Compare throughput", type: "Logical", customer: "LAB-001", level: "متوسط",
+    brief: "العميل بيشتكي من بطء. معاك معلومات السرعة والباقة، والنتيجة الأولى اتعملت على Wi-Fi.",
+    steps: [
+      ["إيه المقارنة المناسبة قبل اعتبارها مشكلة سرعة على الخط؟", [["سرعة تشغيل الخط والباقة والكوتة", true], ["كود ADF ورقم الإلغاء"], ["اسم العميل واسم الفني"]], "تأكد إن سرعة الاشتراك والكوتة مناسبة قبل مقارنة نتيجة الاختبار.", "customer", "slow"],
+      ["إيه الاختبار اللي يساعد يفصل بطء الـWi-Fi عن بطء الخط؟", [["اختبار Ethernet", true], ["تبديل رقم الخط"], ["إغلاق تذكرة Voice"]], "الاتصال السلكي يساعد توحّد ظروف القياس.", "logical", "slow"]
+    ]
+  },
+  {
+    id: "unable-obtain-ip", title: "Unable to Obtain IP · Session state", type: "Logical", customer: "LAB-003", level: "متوسط",
+    brief: "بعد التحقق من الخدمة، العميل مش قادر يحصل على IP. محتاج تعرف هل فيه جلسة أم لا.",
+    steps: [
+      ["تبدأ بمراجعة إيه؟", [["AAA Session وSession Logs", true], ["Current Activity لأمر إلغاء"], ["FTTH-Visit Scheduled"]], "ابدأ بقراءة حالة الجلسة والـLogs لمعرفة نقطة توقف الاتصال.", "cst", "ip"],
+      ["هل كل رسائل الـLogs لها نفس الإجراء؟", [["أميّز Missing Configuration عن LDAP وعن العطل العام", true], ["كلها تروح نفس الفرع بدون فحص"], ["أغير كلمات مرور العميل في كل الحالات"]], "السلايدات تفصل بين رسائل الإعداد وLDAP وحالة البنية.", "logical", "ip"]
+    ]
+  },
+  {
+    id: "gaming-service-scope", title: "Gaming / IoT · Define scope", type: "Logical", customer: "LAB-002", level: "متوسط",
+    brief: "جهاز واحد أو لعبة واحدة فيها مشكلة متقطعة. التصفح العام شغّال في وقت الاختبار.",
+    steps: [
+      ["إيه السؤال التشخيصي الأول؟", [["هل المشكلة في الاتصال كله أم الجهاز أو اللعبة فقط؟", true], ["هل العميل عنده أوردر إلغاء؟"], ["هل عنده STB إضافي؟"]], "المصدر يفصل أثر مشكلة الخدمة العامة عن حالة Gaming / IoT.", "logical", "gaming"],
+      ["لو هتعتمد على Clear View، تراجع إيه؟", [["تاريخ ووقت نتيجة الفحص", true], ["أول فاتورة في الملف"], ["كود غلق تذكرة لعميل آخر"]], "توقيت النتيجة لازم يناسب وقت الشكوى قبل الاستناد إليها.", "assia", "gaming"]
+    ]
+  },
+  {
+    id: "iptv-vdsl", title: "IPTV · VDSL eligibility", type: "IPTV", customer: "LAB-008", level: "متوسط",
+    brief: "حالة التدريب VDSL والسرعة المؤهلة 25 Mbps. العميل بيسأل عن IPTV.",
+    steps: [
+      ["إيه التصنيف الظاهر في صفحة IPTV وفق المرجع؟", [["أقل من حد VDSL المعتاد 28 Mbps وتُراجع حالة تأثير الأداء", true], ["نفس حالة FTTH المؤهلة بلا مراجعة"], ["ADSL Technology"]], "المرجع يذكر 28 Mbps كحد معتاد على VDSL ويبيّن فرع توضيح تأثير السرعة.", "other", "iptv"],
+      ["عميل آخر على ADSL. هل يظهر نفس فرع VDSL؟", [["ADSL خارج نطاق المثال", true], ["أي سرعة ADSL مؤهلة"], ["أغير رقم حساب الدفع"]], "التقنية نفسها شرط قبل النظر في سرعة VDSL.", "other", "iptv"]
+    ]
+  },
+  {
+    id: "tts-existing", title: "TTS · Existing ticket", type: "Tools", customer: "LAB-002", level: "أساسي",
+    brief: "عميل عنده رقم تذكرة TT-001 وعاوز يعرف آخر تحديث على المشكلة.",
+    steps: [
+      ["أول إجراء داخل TTS؟", [["Search بـTicket Number", true], ["إنشاء تذكرة جديدة فورًا"], ["إعادة تشغيل خط مختلف"]], "ابدأ بالبحث عن التذكرة القائمة بالرقم.", "tts", "tickets"],
+      ["قبل التحديث أو التوجيه، تراجع إيه؟", [["Status وAssignment والتعليقات", true], ["اسم شبكة Wi-Fi فقط"], ["Customer Segment دون فتح التذكرة"]], "حالة التذكرة وسجلها يساعدوك تختار المتابعة المناسبة.", "tts", "tickets"]
+    ]
+  }
+);
