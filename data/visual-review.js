@@ -405,6 +405,47 @@ window.FtthVisualReview = [
         ]
       },
       {
+        "page": 6,
+        "seconds": 399.588,
+        "frame": 11987,
+        "topic": "After successful subscriber sign-in, the Overview is behind a remaining-days dialog",
+        "screens": [
+          "BSS subscriber Overview",
+          "BSS remaining-days information dialog"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 14,
+        "seconds": 429.788,
+        "frame": 12893,
+        "topic": "Postpaid subscriber overview example",
+        "screens": [
+          "BSS postpaid Overview"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 24,
+        "seconds": 467.088,
+        "frame": 14012,
+        "topic": "Availability Request and returned Availability Result on the same screen",
+        "screens": [
+          "BSS Check Availability results"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 34,
+        "seconds": 502.321,
+        "frame": 15069,
+        "topic": "Separate Primary Offering and Supplementary Offering sections",
+        "screens": [
+          "BSS Change Offering"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
         "page": 34,
         "seconds": 505.154,
         "frame": 15154,
@@ -526,6 +567,34 @@ window.FtthVisualReview = [
     "pagesTotal": 19,
     "review": [
       {
+        "page": 4,
+        "seconds": 9.254,
+        "frame": 277,
+        "topic": "Follow-up after verification and payment: resume service and waiting-for-payment classification",
+        "screens": [
+          "BSS resume operation"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 8,
+        "seconds": 19.621,
+        "frame": 588,
+        "topic": "Lower-price change with port change: Before Due Date versus On or After Due Date",
+        "screens": [],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 10,
+        "seconds": 25.488,
+        "frame": 764,
+        "topic": "Check Availability example shows port type and the Change Port decision",
+        "screens": [
+          "CST360 availability details"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
         "page": 14,
         "seconds": 35.554,
         "frame": 1066,
@@ -538,6 +607,26 @@ window.FtthVisualReview = [
         "frame": 1196,
         "topic": "Notifications and Wiki Tree for Change Speed",
         "screens": []
+      },
+      {
+        "page": 16,
+        "seconds": 40.954,
+        "frame": 1228,
+        "topic": "Repeat view of branch change request and Wiki path",
+        "screens": [
+          "Change Speed Wiki tree"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 17,
+        "seconds": 43.554,
+        "frame": 1306,
+        "topic": "Service request labels for Change Offering, port changes and other outcomes",
+        "screens": [
+          "Change Speed service request classifications"
+        ],
+        "capture": "Visually inspected recording frame"
       }
     ]
   },
@@ -2083,6 +2172,192 @@ window.FtthVisualReview = [
         "topic": "OBS Studio, Stopping Recording visible",
         "screens": [],
         "capture": "Native full clip"
+      }
+    ]
+  },
+  {
+    "recording": "10(1).mkv",
+    "pdf": "09-Follow New Subscription.pdf",
+    "pagesTotal": 80,
+    "review": [
+      {
+        "page": 25,
+        "seconds": 115.454,
+        "frame": 3463,
+        "topic": "Survey follow-up request categories separated by timing and situation",
+        "screens": [
+          "Survey follow-up request classifications"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 54,
+        "seconds": 254.854,
+        "frame": 7645,
+        "topic": "Indoor to Delivery example: verify before PONR, then change Delivery Method from Order Query",
+        "screens": [
+          "Order Query delivery method",
+          "Delivery Info"
+        ],
+        "capture": "Visually inspected recording frame"
+      }
+    ]
+  },
+  {
+    "recording": "12(1).mkv",
+    "pdf": "14-3rd level updates.pdf",
+    "pagesTotal": 9,
+    "review": [
+      {
+        "page": 3,
+        "seconds": 209.021,
+        "frame": 6270,
+        "topic": "Third-level FO Fiber update categories and definitions",
+        "screens": [
+          "FO Fiber update classification table"
+        ],
+        "capture": "Visually inspected recording frame"
+      }
+    ]
+  },
+  {
+    "recording": "14(1).mkv",
+    "pdf": "03-Cancellation & Concession.pdf",
+    "pagesTotal": 13,
+    "review": [
+      {
+        "page": 3,
+        "seconds": 40.054,
+        "frame": 1201,
+        "topic": "Concession evidence varies between IR outage and ADF major fault; voice-only exclusion explicitly noted",
+        "screens": [
+          "IR FTTH outage filter"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 7,
+        "seconds": 46.554,
+        "frame": 1396,
+        "topic": "Change Phone number example separates Within SLA and After SLA in service request labels",
+        "screens": [
+          "Change Phone Number follow-up classifications"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 10,
+        "seconds": 49.754,
+        "frame": 1492,
+        "topic": "Abnormal cancellation at two named stages refers to the application-support ticket route",
+        "screens": [
+          "Abnormal cancellation escalation table"
+        ],
+        "capture": "Visually inspected recording frame"
+      }
+    ]
+  },
+  {
+    "recording": "14(1).mkv",
+    "pdf": "04-Special Cases.pdf",
+    "pagesTotal": 12,
+    "review": [
+      {
+        "page": 3,
+        "seconds": 60.554,
+        "frame": 1816,
+        "topic": "Compound support case types are separate",
+        "screens": [
+          "Compound support case types"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 10,
+        "seconds": 71.088,
+        "frame": 2132,
+        "topic": "ONT troubleshooting in the example without a CST360 profile",
+        "screens": [],
+        "capture": "Visually inspected recording frame"
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 10-37-32.mkv",
+    "pdf": "04-Technical Concession ftth.pdf",
+    "pagesTotal": 42,
+    "review": [
+      {
+        "page": 5,
+        "seconds": 11.921,
+        "frame": 357,
+        "topic": "TTS problem types are separated for concession eligibility",
+        "screens": [
+          "Technical concession eligibility categories"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 19,
+        "seconds": 36.021,
+        "frame": 1080,
+        "topic": "Outage and concession timing bands shown in the source",
+        "screens": [
+          "Concession timing bands"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 28,
+        "seconds": 58.421,
+        "frame": 1752,
+        "topic": "Example distinguishes active and suspended BSS subscription before concession",
+        "screens": [
+          "BSS subscription status for concession"
+        ],
+        "capture": "Visually inspected recording frame"
+      },
+      {
+        "page": 41,
+        "seconds": 92.954,
+        "frame": 2788,
+        "topic": "IR outage and IBM filing checks are listed separately",
+        "screens": [],
+        "capture": "Visually inspected recording frame"
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 10-37-32.mkv",
+    "pdf": "06-WE Mobile Line Adjustment.pdf",
+    "pagesTotal": 15,
+    "review": [
+      {
+        "page": 7,
+        "seconds": 119.721,
+        "frame": 3591,
+        "topic": "Follow-up example distinguishes more than 24 hours and compares mobile allowance by plan",
+        "screens": [
+          "Mobile Line Adjustment table"
+        ],
+        "capture": "Visually inspected recording frame"
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 10-37-32.mkv",
+    "pdf": "08-WE AXIS.pdf",
+    "pagesTotal": 78,
+    "review": [
+      {
+        "page": 5,
+        "seconds": 154.854,
+        "frame": 4645,
+        "topic": "Initial Set Username dialog also shows Continue as Guest",
+        "screens": [
+          "WE AXIS Set Username dialog"
+        ],
+        "capture": "Visually inspected recording frame"
       }
     ]
   }

@@ -1,5 +1,13 @@
 # Changes Log
 
+## 2.1.4-rc · Workbench acceptance and private source links
+
+- Build a commit-bound Offline ZIP with SHA-256 and a per-file manifest. Generate the screen registry, unresolved controls and visual-review exports from the same commit.
+- Run separate HTTP, cached offline and direct-file acceptance jobs. Windows jobs use Microsoft Edge Stable and publish JSON, HTML, logs and screenshots for synthetic data.
+- Search attached local sources by file, screen or control. Bind PDFs, images and recordings to an exact control, and preview those links from the Screen Registry. Existing screen-level links stay readable.
+- Serve an updated offline cache for the revised Source Library and enable it on secure localhost so the offline path can be exercised independently.
+- Added targeted visual checks for Day 05 BSS, Day 06 Change Speed, Day 10 installation, Day 12 updates, Day 14 special cases and Day 15 concession. Kept unresolved original destinations open when the screenshots show only a rule or label.
+
 ## 2.1.3-rc · RC4 validation candidate
 
 - Fixed the keyboard skip link so it focuses the current workspace and preserves the current route.

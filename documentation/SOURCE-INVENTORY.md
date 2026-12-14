@@ -23,8 +23,8 @@
 | Extracted Frames | 253,367 | Native source video frames decoded and matched to PTS. Individual images were saved for candidates. |
 | Candidate Screenshots | 5,285 | Images selected from change detection and timing anchors. |
 | OCR Processed | 5,285 | Candidate images processed by OCR. |
-| Visually Reviewed | 211 | Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report. |
-| Confirmed Screens | 108 | Distinct source screens or panels named in the current visual-review ledger. |
+| Visually Reviewed | 233 | Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report. |
+| Confirmed Screens | 130 | Distinct source screens or panels named in the current visual-review ledger. |
 | Registered Workbench screens | 37 | Simulator registry groups. |
 | Registry controls | 259 | Rows with a control label. |
 | Registry reference rows | 1 | Reference-only rows with no control. |
@@ -43,22 +43,22 @@ Total recording duration: 02:20:46.560.
 
 | Recording | Duration | Extracted Frames | Candidate Screenshots | OCR Processed | Visually Reviewed |
 |---|---:|---:|---:|---:|---:|
-| `10(1).mkv` | 00:16:06.700 | 28,999 | 495 | 495 | 5 |
+| `10(1).mkv` | 00:16:06.700 | 28,999 | 495 | 495 | 7 |
 | `11(1).mkv` | 00:04:58.166 | 8,942 | 216 | 216 | 4 |
 | `12(1).mkv` | 00:04:05.633 | 7,366 | 190 | 190 | 3 |
 | `13(1).mkv` | 00:04:02.033 | 7,259 | 220 | 220 | 3 |
-| `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 3 |
+| `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 8 |
 | `2026-12-05 22-56-27(1).mkv` | 00:18:44.566 | 33,735 | 546 | 546 | 12 |
 | `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 50 |
-| `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 2 |
+| `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 8 |
 | `2026-12-13 10-58-02.mkv` | 00:00:00.166 | 3 | 2 | 2 | 3 |
 | `2026-12-13 10-58-07.mkv` | 00:04:24.700 | 7,939 | 217 | 217 | 2 |
 | `2026-12-13 15-22-32.mkv` | 00:08:26.966 | 15,209 | 368 | 368 | 4 |
 | `Bss Tree.mkv` | 00:01:58.166 | 3,543 | 89 | 89 | 6 |
 | `Day_3.mkv` | 00:06:02.433 | 10,870 | 246 | 246 | 13 |
 | `Day_4.mkv` | 00:12:01.766 | 21,653 | 427 | 427 | 21 |
-| `Day_5.mkv` | 00:18:53.500 | 34,004 | 657 | 657 | 56 |
-| `Day_6.mkv` | 00:06:44.033 | 12,119 | 298 | 298 | 13 |
+| `Day_5.mkv` | 00:18:53.500 | 34,004 | 657 | 657 | 60 |
+| `Day_6.mkv` | 00:06:44.033 | 12,119 | 298 | 298 | 18 |
 | `Day_9.mkv` | 00:06:02.300 | 10,867 | 253 | 253 | 11 |
 
 <!-- source-audit:end -->
