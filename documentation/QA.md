@@ -1,5 +1,11 @@
 # QA Report
 
+## 2.1.4-rc · GitHub Actions acceptance
+
+The [branch acceptance runs](https://github.com/RaV-u/ftth-operations-training/actions/workflows/acceptance.yml?query=branch%3Adeep-source-audit-v2) contain the commit-specific results. The Windows jobs install and identify Microsoft Edge Stable, verify the build ZIP and its manifest, and exercise HTTP, cached offline, and direct-file contexts independently. The Chromium jobs exercise the same three modes.
+
+Each browser job publishes JSON, HTML, logs and synthetic screenshots. The accepted ZIP artifact is generated when all configured jobs pass. These tests exercise the training simulator and exclude private source files and production accounts. Automated route traversal covers rendered internal links and the 25 training scenarios. Functional assertions target documented paths, representative dropdown states and synthetic forms. Original workflow evidence and untested option combinations remain recorded separately.
+
 ## 2.1.3-rc · 14 December 2026
 
 | Surface | Result |

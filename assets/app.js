@@ -192,14 +192,15 @@
       display = `<iframe class="document-frame" title="Local PDF" src="${url}#page=${page}"></iframe>`;
     } else if (["png", "jpg", "jpeg", "webp"].includes(suffix)) {
       display = `<img class="document-image" alt="صورة المصدر المحلية" src="${url}">`;
-    } else if (suffix === "mkv") {
-      display = V.p("فتح MKV من زر التنزيل باستخدام مشغل يدعم الصيغة. توقيت المرجع " + dateLabel(source?.seconds));
     } else {
       display = `<video controls preload="metadata" src="${url}#t=${source?.seconds || 0}"></video>`;
     }
     modal(name, display + V.actions(`<a class="button secondary" href="${url}" download="${V.text(name)}">Download local file</a>`) +
       (source?.seconds !== undefined ? V.p("موضع المراجعة " + dateLabel(source.seconds)) : ""), true);
     previewUrl = url;
+    choice("#dialog video")?.addEventListener("error", () => {
+      toast("المتصفح ما قدرش يعرض التسجيل. افتحه من Download local file باستخدام مشغل يدعم الصيغة.");
+    }, { once: true });
   }
 
   function sourceModal(id) {
@@ -386,7 +387,7 @@
     customers({ query }) { ctx.customerQuery = query; render(); },
     sources({ query, day }) { ctx.sourceQuery = query; ctx.sourceDay = day; render(); },
     async "local-source"({ file: name, screen, pdfPage, timestamp }) {
-      const target = window.FtthRegistry.find(item => item.id === screen);
+      const target = window.FtthRegistry.find(item => item.id === screen || item.controls.some(control => control.auditId === screen));
       const file = ctx.localFiles.get(name) || localSources.entries().find(item => item.name === name)?.file;
       if (!target || !file) return;
       const type = localSources.typeFor(name);
@@ -395,7 +396,8 @@
       const position = {};
       if (type === "application/pdf" && pdfPage && Number.isSafeInteger(page) && page > 0) position.pdfPage = page;
       if (type.startsWith("video/") && timestamp && Number.isFinite(seconds) && seconds >= 0) position.seconds = seconds;
-      const saved = await localSources.add(screen, file, position);
+      const control = target.controls.find(item => item.auditId === screen)?.auditId;
+      const saved = await localSources.add(target.id, file, position, control);
       render();
       toast(saved ? "تم حفظ الملف وربطه بالشاشة على الجهاز." : "تم الربط للجلسة الحالية. التخزين المحلي غير متاح للملف.");
     },
@@ -784,7 +786,7 @@
   localSources.ready.then(() => {
     if (localSources.entries().length) render();
   });
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
+  if ("serviceWorker" in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 })();

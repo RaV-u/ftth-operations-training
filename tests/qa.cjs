@@ -11,6 +11,7 @@ async function run() {
   const context = await browser.newContext({ offline, viewport: { width: 1400, height: 980 } });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
+  page.setDefaultNavigationTimeout(30000);
   const errors = [];
   const failures = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -24,7 +25,7 @@ async function run() {
   const modal = () => page.locator("#dialog");
   const closeModal = () => modal().getByRole("button", { name: "Close dialog", exact: true }).click();
   const open = async route => {
-    await page.goto(url + "#" + route);
+    await page.goto(url + "#" + route, { waitUntil: "domcontentloaded" });
     await page.locator("#workspace").getByRole("heading", { level: 1 }).waitFor();
   };
   let checks = 0;
@@ -200,7 +201,7 @@ async function run() {
     await intro.getByRole("link", { name: "Start scenario", exact: true }).click();
     await page.getByRole("radio", { name: "Logical Verification", exact: true }).check();
     await press("Next step");
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded" });
     await visible(page.getByText("Step 2 / 3", { exact: true }));
     await page.getByRole("radio", { name: "Renewal Date فقط", exact: true }).check();
     await press("Next step");

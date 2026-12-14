@@ -36,10 +36,10 @@ window.FtthLocalSources = (() => {
     for (const item of saved) records.set(item.id, item);
   }).catch(() => {});
 
-  async function add(screen, file, position) {
+  async function add(screen, file, position, control) {
     await ready;
-    const id = JSON.stringify([screen, file.name]);
-    const record = { id, screen, file, name: file.name, ...position, saved: true };
+    const id = JSON.stringify(control ? [screen, file.name, control] : [screen, file.name]);
+    const record = { id, screen, control, file, name: file.name, ...position, saved: true };
     try {
       await transaction("readwrite", store => store.put(record));
     } catch {

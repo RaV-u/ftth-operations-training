@@ -398,13 +398,14 @@ window.FtthViews = (() => {
     const filter = ctx.registryFilter || {};
     const systems = ["All", ...new Set(registry.map(screen => screen.system))];
     const entries = registry.filter(screen => !filter.system || filter.system === "All" || filter.system === screen.system);
+    const local = window.FtthLocalSources?.entries() || [];
     const rows = entries.flatMap(screen => {
       const controls = screen.controls.length ? screen.controls : [{label: "—", type: "Reference", originalStatus: "Reference row", priority: "N/A"}];
       return controls.filter(control =>
         (!filter.target || filter.target === "All" || (filter.target === "Mapped in Workbench") === Boolean(control.destination)) &&
         (!filter.original || filter.original === "All" || filter.original === control.originalStatus) &&
         (!filter.priority || filter.priority === "All" || filter.priority === control.priority) &&
-        matches([screen.system, screen.title, control.label, control.options?.join(" ")].join(" "), filter.query || "")
+        matches([control.auditId, screen.id, screen.system, screen.title, control.label, control.options?.join(" ")].join(" "), filter.query || "")
       ).map(control => {
         const source = sources[control.source || screen.source];
         const target = registry.find(candidate => candidate.id === control.destination);
@@ -414,7 +415,9 @@ window.FtthViews = (() => {
           target ? anchor(target.title, target.route) : badge("Unresolved", "warn"),
           badge(control.originalStatus, control.originalStatus === "Confirmed" ? "good" : "") +
             (control.sourceDestination ? `<br>${text(control.sourceDestination)}<br><small>${text(control.originalContext)}</small>` : ""),
-          badge(control.priority), ref(control.source || screen.source) + `<br><small>${text(source?.pages || "—")}</small>`];
+          badge(control.priority), ref(control.source || screen.source) + `<br><small>${text(source?.pages || "—")}</small>` +
+            local.filter(link => link.control === control.auditId && link.control)
+              .map(link => action(link.name, `data-local-asset="${text(link.id)}"`)).join("")];
       });
     });
     return show("Screen Registry", p("عمود Workbench بيعرض الوجهة داخل المحاكي. وجهة النظام الأصلي تحتاج دليل مستقل على الانتقال نفسه.") +
@@ -541,21 +544,30 @@ window.FtthViews = (() => {
       matches([item.title, item.pdf, item.video, item.note].join(" "), query));
     const rows = items.map(([id, item]) => [text(item.day), ref(id), text(item.pages || "—"), text(item.confidence)]);
     const linked = window.FtthLocalSources?.entries() || [];
+    const localMatches = linked.filter(item => {
+      const screen = registry.find(entry => entry.id === item.screen);
+      const control = screen?.controls.find(entry => entry.auditId === item.control);
+      return matches([item.name, item.screen, screen?.title, item.control, control?.label].join(" "), query);
+    });
     const filenames = [...new Set([...(ctx.localFiles?.keys() || []), ...linked.map(item => item.name)])];
-    const screenOptions = registry.map(screen => `<option value="${text(screen.id)}">${text(screen.id + " · " + screen.title)}</option>`).join("");
+    const screenOptions = registry.map(screen =>
+      `<optgroup label="${text(screen.title)}"><option value="${text(screen.id)}">${text(screen.id + " · " + screen.title)}</option>` +
+      screen.controls.filter(control => control.auditId).map(control =>
+        `<option value="${text(control.auditId)}">${text(control.auditId + " · " + control.label)}</option>`
+      ).join("") + "</optgroup>").join("");
     const linkForm = filenames.length ? form("local-source",
-      fields(select("File", "file", filenames), '<label class="field"><span>Screen</span><select name="screen">' + screenOptions + '</select></label>',
+      fields(select("File", "file", filenames), '<label class="field"><span>Screen / Control</span><select name="screen">' + screenOptions + '</select></label>',
         input("PDF Page", "pdfPage", "", 'type="number" min="1" step="1"'),
         input("Video Timestamp (seconds)", "timestamp", "", 'type="number" min="0" step="0.001"')) +
       actions(submit("Link to screen"))) : "";
     return stack(show("Source Library", form("sources", fields(select("Day", "day", ["All days", ...window.FtthCatalog.map(item => item[0]), "Guide"], day),
       input("Search PDF / Recording / Topic", "query", query, 'maxlength="100"')) + actions(submit("Search"))) +
-      `<details${ctx.sourcePickerOpen ? " open" : ""}><summary>افتح نسخة ملف عندك</summary><p dir="rtl">اختَر PDF أو صورة أو تسجيلًا من جهازك وافتحه أو اربطه بشاشة. الربط والملف بيتحفظوا محليًا في نفس المتصفح إذا كان التخزين متاح.</p>
+      `<details${ctx.sourcePickerOpen ? " open" : ""}><summary>افتح نسخة ملف عندك</summary><p dir="rtl">اختَر PDF أو صورة أو تسجيلًا من جهازك وافتحه أو اربطه بشاشة أو اختيار. الربط والملف بيتحفظوا محليًا في نفس المتصفح إذا كان التخزين متاح.</p>
       <label class="field"><span>Local files</span><input type="file" id="source-files" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.mkv,.mp4,.webm"></label><p id="local-file-count" class="muted">${ctx.localFiles?.size || 0} ملف محلي</p>
       ${actions(...[...(ctx.localFiles?.keys() || [])].map(name => action(name, `data-asset="${text(name)}"`)))}
       ${linkForm}</details>` +
       table(["Day", "Reference", "PDF Page", "Review Status"], rows)),
-      localBindings(linked),
+      localBindings(localMatches),
       show("Session Index", `<div class="session-grid">${window.FtthCatalog.map(([id, label]) => `<button class="tile" type="button" data-source-day="${id}"><span class="tile-icon">${id}</span><span><b>${text(label)}</b><small>Day ${id}</small></span></button>`).join("")}</div>`));
   }
 
@@ -563,12 +575,14 @@ window.FtthViews = (() => {
     const rows = entries.flatMap(item => {
       const screen = registry.find(entry => entry.id === item.screen);
       if (!screen || (route && screen.route !== route)) return [];
+      const control = screen.controls.find(entry => entry.auditId === item.control);
       const location = item.pdfPage ? "PDF · " + item.pdfPage : item.seconds === undefined ? "—" : item.seconds + " s";
       return [[route ? text(screen.title) : anchor(screen.title, screen.route),
+        text(control ? control.auditId + " · " + control.label : "—"),
         action(item.name, `data-local-asset="${text(item.id)}"`), text(location), text(item.saved ? "محفوظ محليًا" : "الجلسة الحالية"),
         action("Unlink", `data-unlink-local="${text(item.id)}"`)]];
     });
-    return rows.length ? show("Local Sources", table(["Screen", "File", "Position", "Storage", "Action"], rows)) : "";
+    return rows.length ? show("Local Sources", table(["Screen", "Control", "File", "Position", "Storage", "Action"], rows)) : "";
   }
 
   function conflicts() {

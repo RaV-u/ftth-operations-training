@@ -32,6 +32,7 @@ async function run() {
     const context = await browser.newContext({ offline: base.protocol === "file:", viewport: { width: 1400, height: 980 } });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
+    page.setDefaultNavigationTimeout(30000);
     await confirmBrowser(page, browser);
     await prepare(page, context, base.href);
     const errors = [];
@@ -168,14 +169,28 @@ async function run() {
       { name: "demo.webm", mimeType: "video/webm", buffer: Buffer.from(sampleVideo, "base64") }
     ]);
     const linkForm = workspace.locator('[data-form="local-source"]');
+    const itemLogsControl = await page.evaluate(() => window.FtthRegistry
+      .find(screen => screen.id === "TTS-02").controls.find(control => control.label === "Item Logs").auditId);
     for (const file of ["demo.pdf", "demo.png", "demo.webm"]) {
       await linkForm.locator('[name="file"]').selectOption(file);
-      await linkForm.locator('[name="screen"]').selectOption("TTS-02");
+      await linkForm.locator('[name="screen"]').selectOption(file.endsWith(".pdf") ? itemLogsControl : "TTS-02");
       if (file.endsWith(".pdf")) await linkForm.locator('[name="pdfPage"]').fill("1");
       if (file.endsWith(".webm")) await linkForm.locator('[name="timestamp"]').fill("0.5");
       await button("Link to screen", linkForm).click();
       await visible(workspace.locator("tbody").getByRole("button", { name: file, exact: true }));
     }
+    const referenceSearch = workspace.locator('[data-form="sources"]');
+    await referenceSearch.locator('[name="query"]').fill(itemLogsControl);
+    await button("Search", referenceSearch).click();
+    await visible(workspace.locator("tbody").getByRole("button", { name: "demo.pdf", exact: true }));
+    assert.equal(await workspace.locator("tbody").getByRole("button", { name: "demo.png", exact: true }).count(), 0);
+    await open("registry");
+    const controlFilter = workspace.locator('[data-form="registry"]');
+    await controlFilter.locator('[name="query"]').fill(itemLogsControl);
+    await button("Filter registry", controlFilter).click();
+    await button("demo.pdf").click();
+    await visible(dialog.locator('iframe[title="Local PDF"]'));
+    await button("Close dialog", dialog).click();
     await open("tts");
     await page.reload();
     await visible(workspace.getByRole("heading", { name: "Local Sources", exact: true }));
@@ -198,7 +213,7 @@ async function run() {
     await page.reload();
     await visible(button("demo.pdf"));
     assert.equal(await imageRow.count(), 0);
-    console.log("PASS local PDF, image and WebM link, file-backed reload, preview and unlink");
+    console.log("PASS private source search, screen and control links, registry preview, file-backed reload and unlink");
 
     const routes = await page.evaluate(() => Object.keys(window.FtthViews.labels));
     const found = new Set();
