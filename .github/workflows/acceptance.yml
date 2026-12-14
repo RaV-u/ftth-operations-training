@@ -1,0 +1,103 @@
+name: Workbench acceptance
+
+on:
+  push:
+    branches: [deep-source-audit-v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workbench-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm test
+      - run: python scripts/package-release.py build "$GITHUB_SHA" build/package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-input-${{ github.sha }}
+          path: build/package/
+          if-no-files-found: error
+
+  browser:
+    name: ${{ matrix.browser }} / ${{ matrix.mode }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, os: ubuntu-latest, mode: http }
+          - { browser: chromium, os: ubuntu-latest, mode: offline }
+          - { browser: chromium, os: ubuntu-latest, mode: file }
+          - { browser: edge, os: windows-latest, mode: file }
+          - { browser: edge, os: windows-latest, mode: http }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - if: matrix.browser == 'chromium'
+        run: npx playwright install --with-deps chromium
+      - if: matrix.browser == 'edge'
+        shell: pwsh
+        run: |
+          npx playwright install msedge
+          if ($LASTEXITCODE -ne 0) { throw "Edge Stable installation failed" }
+          $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+          if (!(Test-Path $edge)) { throw "Edge Stable executable missing" }
+          $binary = Get-Item $edge
+          $binary.VersionInfo | Select-Object ProductName,ProductVersion,FileVersion
+          if ($binary.VersionInfo.ProductName -notmatch 'Microsoft Edge') { throw "Unexpected browser binary" }
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-input-${{ github.sha }}
+          path: build/package
+      - shell: bash
+        run: python scripts/package-release.py verify "$GITHUB_SHA" build/package --extract build/extracted
+      - run: node scripts/browser-qa.cjs build/extracted/FTTH_Workbench_V2 ${{ matrix.mode }} ${{ matrix.browser }} build/qa
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ matrix.browser }}-${{ matrix.mode }}-${{ github.sha }}
+          path: build/qa/
+          if-no-files-found: warn
+
+  accepted:
+    name: Accepted offline package
+    needs: [build, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-input-${{ github.sha }}
+          path: build/package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accepted-offline-${{ github.sha }}
+          path: build/package/
+          if-no-files-found: error

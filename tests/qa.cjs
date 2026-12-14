@@ -1,14 +1,14 @@
 "use strict";
-const { chromium } = require("playwright");
+const { launch, confirmBrowser, prepare } = require("./browser.cjs");
 const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 async function run() {
-  const browser = await chromium.launch({ executablePath: process.env.FTTH_CHROMIUM || undefined, headless: true, args: ["--no-sandbox"] });
+  const browser = await launch();
   const offline = !process.env.FTTH_URL;
   const url = process.env.FTTH_URL || pathToFileURL(resolve(__dirname, "../index.html")).href;
-  const context = await browser.newContext({ viewport: { width: 1400, height: 980 } });
+  const context = await browser.newContext({ offline, viewport: { width: 1400, height: 980 } });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   const errors = [];
@@ -30,6 +30,8 @@ async function run() {
   let checks = 0;
   const pass = label => { checks++; console.log("PASS " + label); };
   try {
+    await confirmBrowser(page, browser);
+    await prepare(page, context, url);
     await open("home");
     await heading("تمارين الدعم الفني");
     const screenshot = process.env.FTTH_SCREENSHOT;

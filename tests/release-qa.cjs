@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { chromium } = require("playwright");
+const { launch, confirmBrowser, prepare } = require("./browser.cjs");
 
 function demoPdf() {
   const stream = "BT /F1 24 Tf 32 75 Td (Demo source) Tj ET";
@@ -27,11 +27,13 @@ function demoPdf() {
 
 async function run() {
   const base = new URL(process.env.FTTH_URL || pathToFileURL(resolve(__dirname, "../index.html")));
-  const browser = await chromium.launch({ executablePath: process.env.FTTH_CHROMIUM || undefined, headless: true, args: ["--no-sandbox"] });
+  const browser = await launch();
   try {
     const context = await browser.newContext({ offline: base.protocol === "file:", viewport: { width: 1400, height: 980 } });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
+    await confirmBrowser(page, browser);
+    await prepare(page, context, base.href);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const workspace = page.locator("#workspace");
@@ -149,7 +151,12 @@ async function run() {
       console.log("PASS scenario " + item.id);
     }
     await open("training");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await visible(workspace.getByRole("link", { name: "Review results", exact: true }).first());
     assert.equal(await workspace.getByText("Completed", { exact: true }).count(), 25);
+    assert.equal(await workspace.getByRole("link", { name: "Review results", exact: true }).count(), 25);
+    if (process.env.FTTH_TRAINING_SCREENSHOT) await page.screenshot({ path: process.env.FTTH_TRAINING_SCREENSHOT });
+    console.log("PASS all 25 scenario results saved after Refresh");
     console.log(`PASS ${scenarioToolLinks} tool links and Back navigation across all scenario steps`);
 
     await open("sources");
