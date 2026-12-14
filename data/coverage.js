@@ -5,8 +5,8 @@ window.FtthCoverage = {
     "indexed": 154,
     "knownPages": 442,
     "unknownPageTotals": 131,
-    "accessed": 1,
-    "reviewedPages": 40,
+    "accessed": 2,
+    "reviewedPages": 42,
     "completed": 1
   },
   "videos": [
@@ -262,6 +262,12 @@ window.FtthCoverage = {
       40,
       "1–40",
       "All 40 pages visually reviewed in the original SharePoint viewer over Edge. Runtime transitions are tracked separately."
+    ],
+    [
+      "04-FBB-Change Speed.pdf",
+      19,
+      "1–2",
+      "The original cover and contents were visually reviewed in SharePoint. Additional page findings come from the recording. The original viewer requires a download request."
     ]
   ]
 };

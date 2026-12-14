@@ -18,6 +18,8 @@ The capture detector can miss a very short or small overlay, and can flag scroll
 
 RC5 adds 22 unique visually reviewed frames. It records timecodes for BSS sign-in and offering views, Change Speed timing and port evidence, an Order Query delivery-method example, third-level follow-up definitions, Day 14 cancellation and compound examples, and Day 15 eligibility and allowance examples. The original destination queue stays at 216 because these views do not prove the exact unresolved Workbench control transitions.
 
+The Day 05–15 folder index was reopened. The original Day 06 Change Speed PDF was available in the viewer with 19 pages. Pages 1–2 were visually checked as the cover and contents. The title sections are Normal Customer, Corporate Customer, Change Port, Change From Branch, Important Notes and SR. Pages 8, 10 and 17 are logged separately as recording evidence. The viewer offered a download request and did not expose the original PDF bytes.
+
 | Recording | Video time | PDF and page | Verified finding | Workbench impact |
 |---|---:|---|---|---|
 | `11(1).mkv` | 01:14 | `04-Outage.pdf` p. 1/22 | File title and page count in recording | Separate coverage entry |
@@ -102,7 +104,7 @@ The RC4 Playwright tests used Chromium over `file://`. They covered the 18 origi
 | Workbench-only controls | 23 | Local training interactions with no asserted original destination. |
 | Historically indexed PDFs | 154 | Historical inventory count. |
 | Known indexed PDF pages | 442 | Lower bound. Page totals for 131 PDFs remain unverified. |
-| Original PDF pages visually reviewed | 40 | Read in the original PDF viewer. The recording review has its own counter. |
+| Original PDF pages visually reviewed | 42 | Read in the original PDF viewer. The recording review has its own counter. |
 | Original PDFs fully reviewed | 1 | Completed page-by-page review in the original PDF. |
 | Open source conflicts | 3 | Unresolved contradictions that may affect the training path. |
 

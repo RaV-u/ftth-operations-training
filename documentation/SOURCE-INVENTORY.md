@@ -35,7 +35,7 @@
 | Workbench-only controls | 23 | Local training interactions with no asserted original destination. |
 | Historically indexed PDFs | 154 | Historical inventory count. |
 | Known indexed PDF pages | 442 | Lower bound. Page totals for 131 PDFs remain unverified. |
-| Original PDF pages visually reviewed | 40 | Read in the original PDF viewer. The recording review has its own counter. |
+| Original PDF pages visually reviewed | 42 | Read in the original PDF viewer. The recording review has its own counter. |
 | Original PDFs fully reviewed | 1 | Completed page-by-page review in the original PDF. |
 | Open source conflicts | 3 | Unresolved contradictions that may affect the training path. |
 

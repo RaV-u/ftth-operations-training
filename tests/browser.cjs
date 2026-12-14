@@ -24,10 +24,15 @@ async function prepare(page, context, url) {
   if (process.env.FTTH_MODE !== "offline") return;
   await page.goto(url);
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
+  assert(process.send, "Offline QA must use the acceptance runner");
+  await new Promise((resolve, reject) => {
+    process.once("message", message => message === "origin-stopped" ? resolve() : reject(new Error("Could not stop the origin server")));
+    process.send("stop-origin");
+  });
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
-  assert.equal(await page.evaluate(() => navigator.onLine), false);
-  console.log("PASS service worker served the cached HTTP document with the browser offline");
+  assert(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)));
+  console.log("PASS service worker served the cached HTTP document after the origin server stopped");
 }
 
 module.exports = { launch, confirmBrowser, prepare };

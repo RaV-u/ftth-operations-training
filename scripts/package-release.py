@@ -62,7 +62,10 @@ def build(commit, out):
     path = out / ARCHIVE
     with zipfile.ZipFile(path, "w") as archive:
         for name, data in sorted(files.items()):
-            archive.writestr(f"{ROOT}/{name}", data, compress_type=zipfile.ZIP_DEFLATED)
+            entry = zipfile.ZipInfo(f"{ROOT}/{name}")
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data)
     (out / f"{ARCHIVE}.sha256").write_text(f"{digest(path.read_bytes())}  {ARCHIVE}\n", encoding="ascii")
     verify(commit, out)
 
@@ -78,6 +81,9 @@ def verify(commit, out, unpack=None):
         manifest = json.loads(archive.read(manifest_path))
         expected_names = {prefix + name for name in manifest["files"]} | {manifest_path}
         names = archive.namelist()
+        required_names = APP_FILES | {f"documentation/{name}" for name in EXPORTS}
+        if not required_names <= set(manifest["files"]):
+            raise ValueError("ZIP omits required Workbench or audit files")
         if manifest["commit"] != commit or len(names) != len(expected_names) or set(names) != expected_names:
             raise ValueError("ZIP contents do not match the requested commit manifest")
         for name, sha in manifest["files"].items():

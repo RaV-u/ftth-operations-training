@@ -32,9 +32,27 @@ async function serve() {
   return server;
 }
 
-async function runSuite(name, env) {
+async function stopServer(server) {
+  if (!server?.listening) return;
+  await new Promise((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
+    server.closeAllConnections();
+  });
+}
+
+async function runSuite(name, env, server) {
   const child = spawn(process.execPath, [path.join(root, "tests", name + ".cjs")], {
-    env, stdio: ["ignore", "pipe", "pipe"]
+    env, stdio: ["ignore", "pipe", "pipe", "ipc"]
+  });
+  child.on("message", async message => {
+    if (message !== "stop-origin" || mode !== "offline") return;
+    try {
+      await stopServer(server);
+      child.send("origin-stopped");
+    } catch (error) {
+      process.stderr.write(String(error) + "\n");
+      child.send("origin-stop-failed");
+    }
   });
   let log = "";
   for (const stream of [child.stdout, child.stderr]) {
@@ -58,20 +76,25 @@ async function main() {
     JSON.parse(fs.readFileSync(manifest, "utf8")).commit : null, suites: [], passed: false };
   let server;
   try {
-    if (mode !== "file") server = await serve();
-    report.url = server ? `http://127.0.0.1:${server.address().port}/` : pathToFileURL(path.join(root, "index.html")).href;
     const env = { ...process.env, FTTH_BROWSER: browser, FTTH_MODE: mode,
       NODE_PATH: [path.resolve(__dirname, "../node_modules"), process.env.NODE_PATH].filter(Boolean).join(path.delimiter),
       FTTH_SCREENSHOT: path.join(out, "home.png"), FTTH_TRAINING_SCREENSHOT: path.join(out, "training.png") };
-    if (server) env.FTTH_URL = report.url;
-    else delete env.FTTH_URL;
-    for (const suite of ["qa", "release-qa"]) report.suites.push(await runSuite(suite, env));
+    for (const suite of ["qa", "release-qa"]) {
+      if (mode !== "file") server = await serve();
+      const url = server ? `http://127.0.0.1:${server.address().port}/` : pathToFileURL(path.join(root, "index.html")).href;
+      report.url ||= url;
+      if (server) env.FTTH_URL = url;
+      else delete env.FTTH_URL;
+      report.suites.push({ ...await runSuite(suite, env, server), url });
+      await stopServer(server);
+      server = undefined;
+    }
     report.passed = report.suites.every(suite => suite.passed);
   } catch (error) {
     report.error = error.message;
     console.error(error);
   } finally {
-    if (server) server.close();
+    await stopServer(server);
     fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
     const sections = report.suites.map(suite => `<h2>${escape(suite.name)} — ${suite.passed ? "PASS" : "FAIL"}</h2>
 <p><a href="${suite.log}">Raw log</a></p><ul>${suite.checks.map(check => "<li>" + escape(check) + "</li>").join("")}</ul>`);
