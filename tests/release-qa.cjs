@@ -114,11 +114,11 @@ async function run() {
     await button("Close dialog", dialog).click();
     console.log("PASS TTS six search keys, mismatch, Advanced and Quick tabs, Ticket Title, Item Logs, Status, Supporter Group, Update, Reset and reload without duplicates");
 
-    await open("tts");
     const skip = page.locator('a.skip[href="#workspace"]');
     await skip.focus();
-    await skip.press("Enter");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "workspace");
+    await page.waitForFunction(() => document.activeElement?.classList.contains("skip"));
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "workspace");
     assert.equal(new URL(page.url()).hash, "#tts");
     console.log("PASS keyboard skip link focuses the current workspace");
 
