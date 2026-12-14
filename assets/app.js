@@ -7,6 +7,7 @@
   const auditRules = window.FtthAuditRules;
   const cases = window.FtthCases;
   const sources = window.FtthSources;
+  const localSources = window.FtthLocalSources;
   const root = document.querySelector("#workspace");
   const dialog = document.querySelector("#dialog");
   const toastBox = document.querySelector("#toast");
@@ -15,6 +16,7 @@
   let prevRoute = "";
   let toastTimer;
   let dialogOrigin;
+  let previewUrl;
   const { ticketStates: options, ticketTeams: teams, ticketProblems, orderActivities: activities, orderStates } = M;
   const safeCaseId = id => cases.find(item => item.id === id);
   const active = () => S.active();
@@ -40,6 +42,8 @@
   }
 
   function modal(title, body, paper = false) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
     if (!dialog.open) dialogOrigin = document.activeElement;
     dialog.classList.toggle("large", paper);
     dialog.setAttribute("aria-labelledby", "dialog-title");
@@ -49,6 +53,8 @@
   }
 
   dialog.addEventListener("close", () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
     if (dialogOrigin?.isConnected) dialogOrigin.focus();
   });
 
@@ -175,12 +181,14 @@
     }
   }
 
-  function viewAsset(file, source) {
-    const url = URL.createObjectURL(file);
-    const suffix = file.name.toLowerCase().split(".").at(-1);
+  function viewAsset(file, source, name = file.name) {
+    const type = localSources.typeFor(name);
+    if (!type) return toast("نوع الملف ده مش مدعوم في Source Library.");
+    const url = URL.createObjectURL(new Blob([file], { type }));
+    const suffix = localSources.suffix(name);
     let display = "";
     if (suffix === "pdf") {
-      const page = source?.pages?.match(/^\d+/)?.[0] || "1";
+      const page = source?.pdfPage || source?.pages?.match(/^\d+/)?.[0] || "1";
       display = `<iframe class="document-frame" title="Local PDF" src="${url}#page=${page}"></iframe>`;
     } else if (["png", "jpg", "jpeg", "webp"].includes(suffix)) {
       display = `<img class="document-image" alt="صورة المصدر المحلية" src="${url}">`;
@@ -189,9 +197,9 @@
     } else {
       display = `<video controls preload="metadata" src="${url}#t=${source?.seconds || 0}"></video>`;
     }
-    modal(file.name, display + V.actions(`<a class="button secondary" href="${url}" download="${V.text(file.name)}">Download local file</a>`) +
-      (source ? V.p("موضع المراجعة " + dateLabel(source.seconds)) : ""), true);
-    dialog.addEventListener("close", () => URL.revokeObjectURL(url), { once: true });
+    modal(name, display + V.actions(`<a class="button secondary" href="${url}" download="${V.text(name)}">Download local file</a>`) +
+      (source?.seconds !== undefined ? V.p("موضع المراجعة " + dateLabel(source.seconds)) : ""), true);
+    previewUrl = url;
   }
 
   function sourceModal(id) {
@@ -377,6 +385,20 @@
     wiki({ query }) { ctx.wikiQuery = query; render(); },
     customers({ query }) { ctx.customerQuery = query; render(); },
     sources({ query, day }) { ctx.sourceQuery = query; ctx.sourceDay = day; render(); },
+    async "local-source"({ file: name, screen, pdfPage, timestamp }) {
+      const target = window.FtthRegistry.find(item => item.id === screen);
+      const file = ctx.localFiles.get(name) || localSources.entries().find(item => item.name === name)?.file;
+      if (!target || !file) return;
+      const type = localSources.typeFor(name);
+      const page = Number(pdfPage);
+      const seconds = Number(timestamp);
+      const position = {};
+      if (type === "application/pdf" && pdfPage && Number.isSafeInteger(page) && page > 0) position.pdfPage = page;
+      if (type.startsWith("video/") && timestamp && Number.isFinite(seconds) && seconds >= 0) position.seconds = seconds;
+      const saved = await localSources.add(screen, file, position);
+      render();
+      toast(saved ? "تم حفظ الملف وربطه بالشاشة على الجهاز." : "تم الربط للجلسة الحالية. التخزين المحلي غير متاح للملف.");
+    },
     "cst-search"({ key, mode = M.cstSearchModes[0] }) {
       const normalized = key.trim().toUpperCase();
       ctx.cstSearchMode = mode;
@@ -564,8 +586,10 @@
     const form = field.closest("form");
     const values = form?.dataset.form ? getFields(form) : {};
     if (field.id === "source-files") {
-      for (const file of field.files) ctx.localFiles.set(file.name, file);
-      toast("تم تجهيز " + ctx.localFiles.size + " ملف محلي");
+      const files = Array.from(field.files).filter(file => localSources.typeFor(file.name));
+      for (const file of files) ctx.localFiles.set(file.name, file);
+      ctx.sourcePickerOpen = true;
+      toast(files.length ? "تم تجهيز " + files.length + " ملف محلي" : "اختَر PDF أو صورة أو تسجيل مدعوم.");
       render();
     }
     if (form?.dataset.form === "adf" && field.name === "type") {
@@ -669,6 +693,15 @@
       const file = ctx.localFiles.get(value);
       if (file) viewAsset(file, sources[target.dataset.assetSource]);
     },
+    localAsset(id) {
+      const record = localSources.get(id);
+      if (record) viewAsset(record.file, record, record.name);
+    },
+    async unlinkLocal(id) {
+      const removed = await localSources.unlink(id);
+      render();
+      toast(removed ? "تم إزالة الربط من الشاشة." : "تعذّر إزالة الربط.");
+    },
     trainFilter(value) { ctx.trainingFilter = value; render(); },
     retry(value) {
       delete S.data.training[value];
@@ -738,12 +771,19 @@
   });
 
   window.addEventListener("hashchange", navigate);
+  document.querySelector(".skip")?.addEventListener("click", event => {
+    event.preventDefault();
+    root.focus();
+  });
   window.addEventListener("storage", event => {
     if (event.key === "ftth-workbench-v2" && event.newValue !== event.oldValue) {
       toast("السجلات اتحدّثت في تبويب تاني. اعمل تحديث للصفحة عشان تقرأ النسخة الجديدة.");
     }
   });
   navigate();
+  localSources.ready.then(() => {
+    if (localSources.entries().length) render();
+  });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }

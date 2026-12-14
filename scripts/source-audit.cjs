@@ -81,7 +81,12 @@ if (directory) {
       control.originalContext, control.originalStatus, control.priority, control.auditReason, source.pdf, source.pages, source.video, source.seconds
     ];
   }));
-  writeTSV(directory, "Screen-Registry.tsv", ["ID","System","Screen","Route","Control","Type","Workbench condition","Options","Workbench destination","Original destination","Original context observed","Original status","Priority","Evidence gap","PDF","Page","Recording","PTS seconds"], rows);
+  const headings = ["ID","System","Screen","Route","Control","Type","Workbench condition","Options","Workbench destination","Original destination","Original context observed","Original status","Priority","Evidence gap","PDF","Page","Recording","PTS seconds"];
+  const priorityColumn = headings.indexOf("Priority");
+  writeTSV(directory, "Screen-Registry.tsv", headings, rows);
+  writeTSV(directory, "Unresolved-Controls.tsv", headings,
+    rows.filter(row => ["P0", "P1", "P2"].includes(row[priorityColumn]))
+      .sort((a, b) => a[priorityColumn].localeCompare(b[priorityColumn]) || a[0].localeCompare(b[0])));
   writeTSV(directory, "Visual-Review.tsv", ["Document","Page","Recording","Frame","PTS seconds","Capture","Topic","Visible panels"],
     reviews.flatMap(doc => doc.review.map(row => [doc.pdf,row.page,doc.recording,row.frame,row.seconds,row.capture || "Indexed candidate",row.topic,row.screens.join(" | ")])));
 }

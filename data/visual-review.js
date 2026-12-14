@@ -1208,5 +1208,882 @@ window.FtthVisualReview = [
         "capture": "Manual seek"
       }
     ]
+  },
+  {
+    "recording": "10(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 116.521,
+        "frame": 3495,
+        "topic": "Check survey · follow-up classification",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 249.821,
+        "frame": 7494,
+        "topic": "Check CPE SN/Indoor Status",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 386.954,
+        "frame": 11608,
+        "topic": "FTTH Migration Request summary",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 537.188,
+        "frame": 16115,
+        "topic": "Migration activation and TT example",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 675.388,
+        "frame": 20261,
+        "topic": "MSAN deactivation: modal and order activity",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "11(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 35.554,
+        "frame": 1066,
+        "topic": "Subscriber database logs: result table",
+        "screens": [
+          "CST360 Subscriber database logs table"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 77.488,
+        "frame": 2324,
+        "topic": "Tools Outage / Logical Outage definitions",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 208.288,
+        "frame": 6248,
+        "topic": "UNMS Work Orders menu",
+        "screens": [
+          "UNMS Work Orders menu"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 252.988,
+        "frame": 7589,
+        "topic": "ADF Current Complaint / complaint details",
+        "screens": [
+          "ADF Current Complaint details"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "12(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 63.454,
+        "frame": 1903,
+        "topic": "High Attenuation SRs table",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 98.254,
+        "frame": 2947,
+        "topic": "Change ONT Location contents",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 209.021,
+        "frame": 6270,
+        "topic": "FO Fiber 3rd Level Updates",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "13(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 63.054,
+        "frame": 1891,
+        "topic": "Troubleshooting package contents",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 96.688,
+        "frame": 2900,
+        "topic": "Unable to obtain IP call scenario",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 133.454,
+        "frame": 4003,
+        "topic": "Technical Visit North Coast notes",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "14(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 43.321,
+        "frame": 1299,
+        "topic": "Concession classification",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 196.221,
+        "frame": 5886,
+        "topic": "IPTV Device Quality Analysis / Error Event Count",
+        "screens": [
+          "IPTV Device Quality Analysis"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 302.954,
+        "frame": 9088,
+        "topic": "IPTV simulator with IPTV Tools menu open",
+        "screens": [
+          "IPTV Tools menu"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-05 22-56-27(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 132.821,
+        "frame": 3984,
+        "topic": "Payment methods reference",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 292.154,
+        "frame": 8764,
+        "topic": "Fixed Voice Billing Inquiry",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 450.021,
+        "frame": 13500,
+        "topic": "Billing System View and eCare View",
+        "screens": [
+          "Billing System / eCare View"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 619.021,
+        "frame": 18570,
+        "topic": "Shared article / service cut classification",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 787.488,
+        "frame": 23624,
+        "topic": "Cash payment limit, Extra Quota and Salfny",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-05 23-21-46(1).mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 113.888,
+        "frame": 3416,
+        "topic": "TTS results and Ticket Title",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 380.188,
+        "frame": 11405,
+        "topic": "ASSIA DSL analysis",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 517.454,
+        "frame": 15523,
+        "topic": "CST360 cover",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 659.154,
+        "frame": 19774,
+        "topic": "CST360 Port Details table",
+        "screens": [
+          "CST360 Port Details"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 803.021,
+        "frame": 24090,
+        "topic": "Wi-Fi Calling handset setting",
+        "screens": [
+          "Wi-Fi Calling handset setting"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 10-37-32.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 158.754,
+        "frame": 4762,
+        "topic": "WE AXIS Overview",
+        "screens": [
+          "WE AXIS Overview"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 336.688,
+        "frame": 10100,
+        "topic": "WE AXIS OM Helper",
+        "screens": [
+          "WE AXIS OM Helper"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 10-58-07.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 105.588,
+        "frame": 3167,
+        "topic": "Fixed Voice Recharged Balance",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 145.988,
+        "frame": 4379,
+        "topic": "FV Special Compensation / Ramses Crisis",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 15-22-32.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 60.554,
+        "frame": 1816,
+        "topic": "Landline Wiki dropdown open",
+        "screens": [
+          "Wiki Landline dropdown"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 131.388,
+        "frame": 3941,
+        "topic": "Technical menu dropdown open in Landline Wiki",
+        "screens": [
+          "Wiki Landline Technical dropdown"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 278.521,
+        "frame": 8355,
+        "topic": "Non-Technical Wiki dropdowns open",
+        "screens": [
+          "Wiki Non-Technical dropdown"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 353.188,
+        "frame": 10595,
+        "topic": "Technical Wiki nested dropdowns open",
+        "screens": [
+          "Wiki Technical nested dropdowns"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "Bss Tree.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 13.888,
+        "frame": 416,
+        "topic": "TTS Quick Search",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 30.388,
+        "frame": 911,
+        "topic": "IReport Tool menu",
+        "screens": [
+          "IReport Tool menu"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 47.688,
+        "frame": 1430,
+        "topic": "CST360 Port Actions menu",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 65.854,
+        "frame": 1975,
+        "topic": "BSS Tree screen with customer fields",
+        "screens": [
+          "BSS Tree customer fields"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 82.388,
+        "frame": 2471,
+        "topic": "BSS Tree result with category menu",
+        "screens": [
+          "BSS Tree result category menu"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 100.721,
+        "frame": 3021,
+        "topic": "Rate Plan Comparator",
+        "screens": [
+          "Rate Plan Comparator"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "Day_3.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 43.721,
+        "frame": 1311,
+        "topic": "Availability dropdowns and location fields",
+        "screens": [
+          "BSS Check Availability location fields"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 94.688,
+        "frame": 2840,
+        "topic": "View Availability Detail",
+        "screens": [
+          "BSS View Availability Detail"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 145.321,
+        "frame": 4359,
+        "topic": "Delivery Point training note",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 254.688,
+        "frame": 7640,
+        "topic": "Fixed Voice Corporate subscription",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 308.021,
+        "frame": 9240,
+        "topic": "WE One home pricing table",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "Day_4.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 86.821,
+        "frame": 2604,
+        "topic": "OM User Login",
+        "screens": [
+          "OM User Login"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 186.888,
+        "frame": 5606,
+        "topic": "BSS Integrated Operations menu",
+        "screens": [
+          "BSS Integrated Operations menu"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 288.421,
+        "frame": 8652,
+        "topic": "Fixed Voice Barring note",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 397.188,
+        "frame": 11915,
+        "topic": "Fixed Voice VAS notes",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 503.888,
+        "frame": 15116,
+        "topic": "Fixed Voice Services commercial classification",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 613.621,
+        "frame": 18408,
+        "topic": "Fixed Voice shared articles classification",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "Day_5.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 135.721,
+        "frame": 4071,
+        "topic": "WE MAX Plus notes",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 451.954,
+        "frame": 13558,
+        "topic": "BSS VAS Family Filter",
+        "screens": [
+          "BSS VAS Family Filter"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 623.188,
+        "frame": 18695,
+        "topic": "My WE App summary screenshot",
+        "screens": [
+          "My WE App summary"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 793.721,
+        "frame": 23811,
+        "topic": "VAS Option Pack notes",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 964.888,
+        "frame": 28946,
+        "topic": "FBB Complaint technical channels",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "Day_6.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 104.754,
+        "frame": 3142,
+        "topic": "Change Phone Number: OM activities",
+        "screens": [
+          "OM Change Phone Number activities"
+        ]
+      },
+      {
+        "page": null,
+        "seconds": 222.088,
+        "frame": 6662,
+        "topic": "FBB Usage Consumption Details",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 282.754,
+        "frame": 8482,
+        "topic": "Cancellation contents",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 342.921,
+        "frame": 10287,
+        "topic": "Convergent service cancellation",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "Day_9.mkv",
+    "pdf": "Recording sample · document/page not assigned",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "seconds": 42.888,
+        "frame": 1286,
+        "topic": "CPE Page Errors examples",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 93.888,
+        "frame": 2816,
+        "topic": "Logical Instability contents",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 144.988,
+        "frame": 4349,
+        "topic": "Slowness troubleshooting",
+        "screens": []
+      },
+      {
+        "page": null,
+        "seconds": 308.154,
+        "frame": 9244,
+        "topic": "Convert router to AP setup",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "Day_4.mkv",
+    "pdf": "05-FV-OM Tool.pdf",
+    "pagesTotal": 11,
+    "review": [
+      {
+        "page": 4,
+        "seconds": 90.821,
+        "frame": 2724,
+        "topic": "Order query fields and Subscriber Type selection",
+        "screens": [
+          "FV OM Order Query"
+        ]
+      },
+      {
+        "page": 5,
+        "seconds": 93.454,
+        "frame": 2803,
+        "topic": "Search results with service, current activity and status",
+        "screens": [
+          "FV OM Order Results"
+        ]
+      },
+      {
+        "page": 6,
+        "seconds": 96.021,
+        "frame": 2880,
+        "topic": "Current Activity Create Time, Create Time and Finished Time",
+        "screens": []
+      },
+      {
+        "page": 7,
+        "seconds": 98.554,
+        "frame": 2956,
+        "topic": "Activity history opened with the arrow beside an order row",
+        "screens": [
+          "FV OM Activity History"
+        ]
+      },
+      {
+        "page": 8,
+        "seconds": 100.854,
+        "frame": 3025,
+        "topic": "MSAN Installation Visit Dispatch and outcome",
+        "screens": [
+          "FV OM Installation Visit Dispatch"
+        ]
+      },
+      {
+        "page": 9,
+        "seconds": 103.488,
+        "frame": 3104,
+        "topic": "Details opens Comment",
+        "screens": [
+          "FV OM Comment"
+        ]
+      },
+      {
+        "page": 10,
+        "seconds": 106.221,
+        "frame": 3186,
+        "topic": "Example of failed activity with Error Name and Comment",
+        "screens": []
+      }
+    ]
+  },
+  {
+    "recording": "Day_4.mkv",
+    "pdf": "07-FV-BSS Tool.pdf",
+    "pagesTotal": 31,
+    "review": [
+      {
+        "page": 21,
+        "seconds": 194.754,
+        "frame": 5842,
+        "topic": "Create Service Request / Handle Request entry points",
+        "screens": [
+          "BSS Create Service Request"
+        ]
+      },
+      {
+        "page": 22,
+        "seconds": 198.388,
+        "frame": 5951,
+        "topic": "Handle Request entry",
+        "screens": [
+          "BSS Handle Request"
+        ]
+      },
+      {
+        "page": 23,
+        "seconds": 203.388,
+        "frame": 6101,
+        "topic": "Fixed Voice category selection example",
+        "screens": [
+          "BSS Fixed Voice classification dialog"
+        ]
+      },
+      {
+        "page": 24,
+        "seconds": 207.254,
+        "frame": 6217,
+        "topic": "Request editor section headers",
+        "screens": [
+          "BSS Request editor"
+        ]
+      },
+      {
+        "page": 25,
+        "seconds": 210.421,
+        "frame": 6312,
+        "topic": "Basic Customer Information",
+        "screens": [
+          "BSS Basic Customer Information"
+        ]
+      },
+      {
+        "page": 27,
+        "seconds": 215.288,
+        "frame": 6458,
+        "topic": "Additional Information example for a non-complaint SR",
+        "screens": [
+          "BSS Additional Information"
+        ]
+      },
+      {
+        "page": 28,
+        "seconds": 222.988,
+        "frame": 6689,
+        "topic": "Additional Information example for a complaint SR or TT",
+        "screens": [
+          "BSS Additional Information"
+        ]
+      },
+      {
+        "page": 29,
+        "seconds": 227.054,
+        "frame": 6811,
+        "topic": "Submit visible after Basic Handle Information",
+        "screens": [
+          "BSS Basic Handle Information"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "Day_3.mkv",
+    "pdf": "03-Check Availability.pdf",
+    "pagesTotal": 30,
+    "review": [
+      {
+        "page": 8,
+        "seconds": 25.554,
+        "frame": 766,
+        "topic": "Request Type selectors and address fields",
+        "screens": [
+          "BSS Check Availability address form"
+        ]
+      },
+      {
+        "page": 10,
+        "seconds": 34.788,
+        "frame": 1043,
+        "topic": "Checkout payment type and Submit",
+        "screens": [
+          "BSS Availability Checkout"
+        ]
+      },
+      {
+        "page": 12,
+        "seconds": 40.988,
+        "frame": 1229,
+        "topic": "Search Availability (PSTN) in Sitemap",
+        "screens": [
+          "BSS Search Availability PSTN"
+        ]
+      },
+      {
+        "page": 15,
+        "seconds": 57.421,
+        "frame": 1722,
+        "topic": "Search Result with Availability and Result Status",
+        "screens": [
+          "BSS Availability Search Result"
+        ]
+      },
+      {
+        "page": 16,
+        "seconds": 61.054,
+        "frame": 1831,
+        "topic": "Modify Reason dropdown",
+        "screens": [
+          "BSS Availability Modify Reason"
+        ]
+      },
+      {
+        "page": 17,
+        "seconds": 65.121,
+        "frame": 1953,
+        "topic": "FTTH Compound adding request fields",
+        "screens": [
+          "BSS FTTH Compound availability"
+        ]
+      },
+      {
+        "page": 18,
+        "seconds": 70.954,
+        "frame": 2128,
+        "topic": "Order Query entry",
+        "screens": []
+      },
+      {
+        "page": 19,
+        "seconds": 74.888,
+        "frame": 2246,
+        "topic": "Order search with Order ID and a result row action",
+        "screens": [
+          "BSS Availability Order Search"
+        ]
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-13 10-58-02.mkv",
+    "pdf": "Recording sample · OBS only",
+    "pagesTotal": null,
+    "review": [
+      {
+        "page": null,
+        "frame": 0,
+        "seconds": 0.021,
+        "topic": "OBS Studio, Start Recording visible",
+        "screens": [],
+        "capture": "Native full clip"
+      },
+      {
+        "page": null,
+        "frame": 1,
+        "seconds": 0.088,
+        "topic": "OBS Studio, cursor moved to Start Recording",
+        "screens": [],
+        "capture": "Native full clip"
+      },
+      {
+        "page": null,
+        "frame": 2,
+        "seconds": 0.154,
+        "topic": "OBS Studio, Stopping Recording visible",
+        "screens": [],
+        "capture": "Native full clip"
+      }
+    ]
   }
 ];

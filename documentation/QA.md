@@ -1,5 +1,18 @@
 # QA Report
 
+## 2.1.3-rc · 14 December 2026
+
+| Surface | Result |
+|---|---|
+| Playwright using Chromium 158.0.8127.0 | Full `tests/qa.cjs` executed with 18 groups. Supplementary release checks exercised the six TTS keys, mismatched key/value, Ticket Title, Item Logs, status and log updates, Reset, reload and duplicate prevention. |
+| Playwright using Chromium and `file://` | All 25 scenarios scored and saved after reload. Checked 28 page routes, 98 rendered internal links, 53 scenario tool links with Back, the fixed skip link and persistent local PDF, image and WebM binding. |
+| Microsoft Edge native binary in the executor | Version 159.0.4402.55 installed and identified. Process launch failed before the test page because the executor denied the browser's required Unix socket. |
+| Microsoft Edge on the user's computer, `file://` | Located the extracted RC3 tab. The browser integration denied inspection of the file protocol before any app assertions. |
+| Microsoft Edge on the user's computer, HTTP localhost | The executor served the extracted ZIP content and returned HTTP 200 locally. The connected Edge was on the user's computer, where `127.0.0.1:8000` returned `ERR_CONNECTION_REFUSED`. No app assertions ran in Edge. |
+| Publication | RC4 packaged for review. GitHub Pages remains on the last published release. |
+
+The previous RC3 test script initially failed because it expected an HTTP-style fragment path in file mode. After correcting that, the suite exposed selector scope, timing and a renamed coverage label. Those harness corrections allowed the existing 18 groups to complete with RC3 application code. The additional traversal found the skip-link hash collision. RC4 fixes it and checks that keyboard activation preserves the current route.
+
 ## 2.1.2-rc · 14 December 2026
 
 | Environment | Test | Outcome |

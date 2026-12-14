@@ -465,8 +465,8 @@ window.FtthViews = (() => {
       show("CST360 · recording page review", table(["Page", "PTS (seconds)", "What was reviewed"],
         reviews.filter(doc => doc.pdf === "09-CST360.pdf").flatMap(doc => doc.review.map(row => [text(row.page), text(row.seconds), text(row.topic)])))),
       show("Priority documents · recording evidence", table(["Document", "Recording", "Pages observed", "Viewer page count"],
-        reviews.filter(doc => doc.pdf !== "09-CST360.pdf").map(doc => [text(doc.pdf), text(doc.recording),
-          text(doc.review.map(row => row.page).filter(Boolean).join(", ") || "Image"), text(doc.pagesTotal || "—")]))),
+        reviews.filter(doc => doc.pdf !== "09-CST360.pdf" && !doc.pdf.startsWith("Recording sample")).map(doc => [text(doc.pdf), text(doc.recording),
+          text(doc.review.map(row => row.page).filter(Boolean).join(", ") || "—"), text(doc.pagesTotal || "—")]))),
       show("Drive / SharePoint Sessions", table(["Day", "SharePoint recordings", "Drive recordings", "Content verification"],
         audit.sessions.map(row => row.map(text)))),
       show("Original PDF verification", table(["PDF", "Reported page count", "Pages visually checked", "Access / review"], audit.originals.map(row => row.map(text)))));
@@ -540,12 +540,35 @@ window.FtthViews = (() => {
     const items = Object.entries(sources).filter(([, item]) => (day === "All days" || item.day === day) &&
       matches([item.title, item.pdf, item.video, item.note].join(" "), query));
     const rows = items.map(([id, item]) => [text(item.day), ref(id), text(item.pages || "—"), text(item.confidence)]);
+    const linked = window.FtthLocalSources?.entries() || [];
+    const filenames = [...new Set([...(ctx.localFiles?.keys() || []), ...linked.map(item => item.name)])];
+    const screenOptions = registry.map(screen => `<option value="${text(screen.id)}">${text(screen.id + " · " + screen.title)}</option>`).join("");
+    const linkForm = filenames.length ? form("local-source",
+      fields(select("File", "file", filenames), '<label class="field"><span>Screen</span><select name="screen">' + screenOptions + '</select></label>',
+        input("PDF Page", "pdfPage", "", 'type="number" min="1" step="1"'),
+        input("Video Timestamp (seconds)", "timestamp", "", 'type="number" min="0" step="0.001"')) +
+      actions(submit("Link to screen"))) : "";
     return stack(show("Source Library", form("sources", fields(select("Day", "day", ["All days", ...window.FtthCatalog.map(item => item[0]), "Guide"], day),
       input("Search PDF / Recording / Topic", "query", query, 'maxlength="100"')) + actions(submit("Search"))) +
-      `<details><summary>افتح نسخة ملف عندك</summary><p dir="rtl">اختَر PDF أو صورة أو تسجيلًا من جهازك. الملفات دي بتتفتح محليًا وتفضل عندك.</p>
-      <label class="field"><span>Local files</span><input type="file" id="source-files" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.mkv,.mp4,.webm"></label><p id="local-file-count" class="muted">${ctx.localFiles?.size || 0} ملف محلي</p></details>` +
+      `<details${ctx.sourcePickerOpen ? " open" : ""}><summary>افتح نسخة ملف عندك</summary><p dir="rtl">اختَر PDF أو صورة أو تسجيلًا من جهازك وافتحه أو اربطه بشاشة. الربط والملف بيتحفظوا محليًا في نفس المتصفح إذا كان التخزين متاح.</p>
+      <label class="field"><span>Local files</span><input type="file" id="source-files" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.mkv,.mp4,.webm"></label><p id="local-file-count" class="muted">${ctx.localFiles?.size || 0} ملف محلي</p>
+      ${actions(...[...(ctx.localFiles?.keys() || [])].map(name => action(name, `data-asset="${text(name)}"`)))}
+      ${linkForm}</details>` +
       table(["Day", "Reference", "PDF Page", "Review Status"], rows)),
+      localBindings(linked),
       show("Session Index", `<div class="session-grid">${window.FtthCatalog.map(([id, label]) => `<button class="tile" type="button" data-source-day="${id}"><span class="tile-icon">${id}</span><span><b>${text(label)}</b><small>Day ${id}</small></span></button>`).join("")}</div>`));
+  }
+
+  function localBindings(entries, route) {
+    const rows = entries.flatMap(item => {
+      const screen = registry.find(entry => entry.id === item.screen);
+      if (!screen || (route && screen.route !== route)) return [];
+      const location = item.pdfPage ? "PDF · " + item.pdfPage : item.seconds === undefined ? "—" : item.seconds + " s";
+      return [[route ? text(screen.title) : anchor(screen.title, screen.route),
+        action(item.name, `data-local-asset="${text(item.id)}"`), text(location), text(item.saved ? "محفوظ محليًا" : "الجلسة الحالية"),
+        action("Unlink", `data-unlink-local="${text(item.id)}"`)]];
+    });
+    return rows.length ? show("Local Sources", table(["Screen", "File", "Position", "Storage", "Action"], rows)) : "";
   }
 
   function conflicts() {
@@ -569,7 +592,7 @@ window.FtthViews = (() => {
 
   function page(route, ctx) {
     return (route === "home" ? "" : `<header class="page-heading"><div><h1>${text(labels[route])}</h1>${descriptions[route] ? p(descriptions[route]) : ""}</div>${route === "workbench" ? action("Reset Demo Data", 'data-dialog="reset"') : ""}</header>`)
-      + pages[route](ctx);
+      + pages[route](ctx) + (route === "sources" ? "" : localBindings(window.FtthLocalSources?.entries() || [], route));
   }
 
   return { labels, pages, navigation, page, text, badge, tone, p, fields, form, select, input, textarea, actions, action, submit, facts, ref, note, quiet, jump, table, customerRows };

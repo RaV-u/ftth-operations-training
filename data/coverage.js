@@ -6,8 +6,8 @@ window.FtthCoverage = {
     "knownPages": 442,
     "unknownPageTotals": 131,
     "accessed": 1,
-    "reviewedPages": 1,
-    "completed": 0
+    "reviewedPages": 40,
+    "completed": 1
   },
   "videos": [
     {
@@ -89,7 +89,7 @@ window.FtthCoverage = {
       "timed": 3,
       "candidates": 2,
       "ocr": 2,
-      "status": "Native frames scanned"
+      "status": "All 3 frames visually reviewed · OBS only"
     },
     {
       "name": "2026-12-13 10-58-07.mkv",
@@ -260,8 +260,8 @@ window.FtthCoverage = {
     [
       "09-CST360.pdf",
       40,
-      "1",
-      "Page 1 viewed in Edge. Download requires permission."
+      "1–40",
+      "All 40 pages visually reviewed in the original SharePoint viewer over Edge. Runtime transitions are tracked separately."
     ]
   ]
 };

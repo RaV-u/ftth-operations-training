@@ -2,14 +2,14 @@
 
 ## Status
 
-This pass continues `deep-source-audit-v2` from `90146365f4d1ada97b74de35ed4bb988dc981e51` in the same Workbench repository. It records evidence examined so far and separates those results from the work that requires the original files or a connected browser.
+RC4 continues `deep-source-audit-v2` from RC3 commit `e42dd9e01fd28819e414672d3594fc4f7004c41e`. The extracted RC3 copies are byte-identical. The RC4 browser results below apply to the Chromium tests that actually ran. The Microsoft Edge acceptance gate remains open.
 
 ## Coverage method
 
 1. Decoded every frame emitted by the video track of each of the 17 attached recordings, without periodic frame sampling for the detection pass. Matched frame numbers to the real presentation timestamps reported by FFmpeg and reconciled their counts per recording.
 2. Measured image differences between consecutive frames and against the last saved state. Extracted timestamped candidates after visible changes or prolonged screen activity. Included the first and last frames and periodic anchors in otherwise unchanged stretches.
 3. Extracted high-resolution images for OCR. Kept OCR as a lead for locating pages and labels. Verified selected slides visually against their viewer page numbers and the V1 evidence. The offline evidence timeline has a separate OCR state per candidate.
-4. Opened the official Universal-FTTH site in Edge and checked the live folders named Day 01 to Day 15. The Day 05 folder listed 12 PDF files. Opened `09-CST360.pdf`, verified the 40-page counter and visually inspected page 1. The viewer offered **Ask to download this file**. Original PDF bytes were unavailable. Read-only text retrieval through the connector also failed for CST360, BSS Tool and FBB New Account.
+4. Opened the official Universal-FTTH site in Edge and checked the live folders named Day 01 to Day 15. The Day 05 folder listed 12 PDF files. Visually reviewed all 40 pages of `09-CST360.pdf` in the original SharePoint viewer. The viewer required a download request for the original bytes. Read-only text retrieval through the connector also failed for CST360, BSS Tool and FBB New Account.
 5. Used the retained G-710 and Drive inventory from the baseline to track the meetings. The historical SharePoint list contains 30 meeting file entries, including repeated versions. The Day 15 player opened in the baseline. Full meeting playback, identity of duplicate copies, and the current complete Drive inventory remain unverified.
 
 The capture detector can miss a very short or small overlay, and can flag scrolling, cursor movement and animation. An extracted image with OCR is a candidate, even when a label looks readable. Original PDF page counts and human-reviewed pages are counted separately. No raw source screens or extracted text were added to the public repository.
@@ -37,7 +37,7 @@ The capture detector can miss a very short or small overlay, and can flag scroll
 | `Day_5.mkv` | 05:31.754 and 05:36.254 | `09-CST360.pdf` pp. 29–30/40 | Technical TTS and BSS Order views are shown, with BSS order details opened from a row | TTS and BSS Order tabs with record detail links |
 | `Day_5.mkv` | 05:56.088 | `09-CST360.pdf` p. 35/40 | HDM control names for device information and WLAN are readable | Query device, device count and WLAN in the mock |
 | `Day_5.mkv` | 05:59.188 | `09-CST360.pdf` p. 36/40 | NST screen has AAA, LDAP Profile and Session logs | NST registry with page and timestamp |
-| Universal-FTTH live viewer | — | `09-CST360.pdf` p. 1/40 | Title slide verified in the original view-only PDF | Tracked independently of the Day 05 PDF recording |
+| Universal-FTTH live viewer | — | `09-CST360.pdf` pp. 1–40 | Original pages visually reviewed and recorded in [the page ledger](CST360-ORIGINAL-REVIEW.md) | Tracked independently of the Day 05 PDF recording |
 
 ## Screen and control register
 
@@ -54,18 +54,20 @@ The prior TSV had 253 data rows, comprising 252 controls and one reference. Its 
 
 | Priority | Controls | Research scope |
 |---|---:|---|
-| P0 | 76 | Decisions that affect routing or recorded state, including ticket, payment, customer lookup, verification and escalation |
-| P1 | 69 | Panels, actions and controls with a lower impact on routing |
+| P0 | 74 | Decisions that affect routing or recorded state, including ticket, payment, customer lookup, verification and escalation |
+| P1 | 70 | Panels, actions and controls with a lower impact on routing |
 | P2 | 72 | Remaining inputs and Wiki menu references |
 | N/A | 23 | Training-only interactions with no original destination asserted |
 
 Labels shown in a source without their resulting state stay at **Control observed**. Day 08 shows Update, Reset, Add Log Entry and Supporter Group without confirming their resulting states. Pages 4–7 of the TTS Part 1 recording separately document the Search results, opening the Ticket Title, and viewing Item Logs. The context of a confirmed control describes the cited example. Eligibility across profiles and technologies requires additional evidence.
 
+The original CST360 page 30 identifies a separate row icon as the trigger for Historical BSS order details. This evidence documents the original row action. The simulator's Order ID control is again in the research queue because its label and OM context require separate proof.
+
 ## Priority source review
 
 | Priority | Visual evidence from the recordings | Remaining evidence |
 |---|---|---|
-| Day 05 CST360 | All 40 pages of `09-CST360.pdf` visible in `Day_5.mkv`, each with a frame and time in the ledger. Five additional original destinations confirmed | Original PDF pp. 2–40 and short-lived controls or interpretations absent from the recording |
+| Day 05 CST360 | All 40 pages visible in `Day_5.mkv`. All 40 pages also visually reviewed in the original viewer and logged separately | Short-lived controls, exact conditions, and outcomes absent from both the recording and the PDF |
 | Day 05 other PDFs | Selected pages for New Account, Rate Plans, BSS Tool, System Tools, Corporate Deals, My-WE, VAS, Branches & IVR, customer type and verification | Remaining pages and resulting panels |
 | Day 06 Customer Requests | Change Speed, Change Phone Number, location/ownership, cancellation and usage samples. At `00:04:14.554`, the `12-FBB-Usage.pdf` viewer shows 20/20 with a closing slide | Original PDFs and remaining request branches, including the open location and retention conflicts |
 | Day 07 Billing | Selected payment channel, billing and Payment not clear pages. Blank/loading candidates were excluded | Remaining original pages and full channel transitions |
@@ -74,7 +76,7 @@ Labels shown in a source without their resulting state stay at **Control observe
 
 ## Remaining release conditions
 
-The Node data and event checks passed, including a full completion and reload of all 25 branch scenarios. Published-site workflows were exercised in Edge on the 13-scenario deployment. Edge reconnected for the TTS pass and the published tab loaded, while the local branch server was unreachable from that browser. Browser acceptance of the 25-scenario candidate and direct offline `index.html` launch remain open. The live deployment stays on the previously published baseline.
+The RC4 Playwright tests used Chromium over `file://`. They covered the 18 original QA groups, all 25 scenarios, the extended TTS checks and private local PDF/image/WebM bindings. Edge listed the user's open RC3 `file://` tab and blocked its inspection on URL protocol policy. The extracted app responded to HTTP in the executor. The connected Edge browser on the user's device reported `ERR_CONNECTION_REFUSED` for its localhost, and the executor's official Edge binary aborted at startup with a Unix socket permission error. Both Edge application tests remain open. The live release stays on the previously published baseline.
 
 <!-- source-audit:begin -->
 
@@ -86,42 +88,42 @@ The Node data and event checks passed, including a full completion and reload of
 | Extracted Frames | 253,367 | Native source video frames decoded and matched to PTS. Individual images were saved for candidates. |
 | Candidate Screenshots | 5,285 | Images selected from change detection and timing anchors. |
 | OCR Processed | 5,285 | Candidate images processed by OCR. |
-| Visually Reviewed | 119 | Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report. |
-| Confirmed Screens | 64 | Distinct source screens or panels named in the current visual-review ledger. |
+| Visually Reviewed | 211 | Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report. |
+| Confirmed Screens | 108 | Distinct source screens or panels named in the current visual-review ledger. |
 | Registered Workbench screens | 37 | Simulator registry groups. |
 | Registry controls | 259 | Rows with a control label. |
 | Registry reference rows | 1 | Reference-only rows with no control. |
 | Workbench destination mapped | 228 | Control rows with a simulator destination. |
-| Confirmed original-destination rows | 19 | Control rows with direct evidence of an original destination. |
-| Unique original transitions | 17 | Duplicate representations of the same action and destination removed. |
-| Rows awaiting original evidence | 217 | Original research queue. See the P0–P2 classification. |
+| Confirmed original-destination rows | 20 | Control rows with direct evidence of an original destination. |
+| Unique original transitions | 18 | Duplicate representations of the same action and destination removed. |
+| Rows awaiting original evidence | 216 | Original research queue. See the P0–P2 classification. |
 | Workbench-only controls | 23 | Local training interactions with no asserted original destination. |
 | Historically indexed PDFs | 154 | Historical inventory count. |
 | Known indexed PDF pages | 442 | Lower bound. Page totals for 131 PDFs remain unverified. |
-| Original PDF pages visually reviewed | 1 | Read in the original PDF viewer. The recording review has its own counter. |
-| Original PDFs fully reviewed | 0 | Completed page-by-page review in the original PDF. |
+| Original PDF pages visually reviewed | 40 | Read in the original PDF viewer. The recording review has its own counter. |
+| Original PDFs fully reviewed | 1 | Completed page-by-page review in the original PDF. |
 | Open source conflicts | 3 | Unresolved contradictions that may affect the training path. |
 
 Total recording duration: 02:20:46.560.
 
 | Recording | Duration | Extracted Frames | Candidate Screenshots | OCR Processed | Visually Reviewed |
 |---|---:|---:|---:|---:|---:|
-| `10(1).mkv` | 00:16:06.700 | 28,999 | 495 | 495 | 0 |
-| `11(1).mkv` | 00:04:58.166 | 8,942 | 216 | 216 | 0 |
-| `12(1).mkv` | 00:04:05.633 | 7,366 | 190 | 190 | 0 |
-| `13(1).mkv` | 00:04:02.033 | 7,259 | 220 | 220 | 0 |
-| `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 0 |
-| `2026-12-05 22-56-27(1).mkv` | 00:18:44.566 | 33,735 | 546 | 546 | 7 |
-| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 45 |
-| `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 0 |
-| `2026-12-13 10-58-02.mkv` | 00:00:00.166 | 3 | 2 | 2 | 0 |
-| `2026-12-13 10-58-07.mkv` | 00:04:24.700 | 7,939 | 217 | 217 | 0 |
-| `2026-12-13 15-22-32.mkv` | 00:08:26.966 | 15,209 | 368 | 368 | 0 |
-| `Bss Tree.mkv` | 00:01:58.166 | 3,543 | 89 | 89 | 0 |
-| `Day_3.mkv` | 00:06:02.433 | 10,870 | 246 | 246 | 0 |
-| `Day_4.mkv` | 00:12:01.766 | 21,653 | 427 | 427 | 0 |
-| `Day_5.mkv` | 00:18:53.500 | 34,004 | 657 | 657 | 51 |
-| `Day_6.mkv` | 00:06:44.033 | 12,119 | 298 | 298 | 9 |
-| `Day_9.mkv` | 00:06:02.300 | 10,867 | 253 | 253 | 7 |
+| `10(1).mkv` | 00:16:06.700 | 28,999 | 495 | 495 | 5 |
+| `11(1).mkv` | 00:04:58.166 | 8,942 | 216 | 216 | 4 |
+| `12(1).mkv` | 00:04:05.633 | 7,366 | 190 | 190 | 3 |
+| `13(1).mkv` | 00:04:02.033 | 7,259 | 220 | 220 | 3 |
+| `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 3 |
+| `2026-12-05 22-56-27(1).mkv` | 00:18:44.566 | 33,735 | 546 | 546 | 12 |
+| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 50 |
+| `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 2 |
+| `2026-12-13 10-58-02.mkv` | 00:00:00.166 | 3 | 2 | 2 | 3 |
+| `2026-12-13 10-58-07.mkv` | 00:04:24.700 | 7,939 | 217 | 217 | 2 |
+| `2026-12-13 15-22-32.mkv` | 00:08:26.966 | 15,209 | 368 | 368 | 4 |
+| `Bss Tree.mkv` | 00:01:58.166 | 3,543 | 89 | 89 | 6 |
+| `Day_3.mkv` | 00:06:02.433 | 10,870 | 246 | 246 | 13 |
+| `Day_4.mkv` | 00:12:01.766 | 21,653 | 427 | 427 | 21 |
+| `Day_5.mkv` | 00:18:53.500 | 34,004 | 657 | 657 | 56 |
+| `Day_6.mkv` | 00:06:44.033 | 12,119 | 298 | 298 | 13 |
+| `Day_9.mkv` | 00:06:02.300 | 10,867 | 253 | 253 | 11 |
 
 <!-- source-audit:end -->

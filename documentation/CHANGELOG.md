@@ -1,5 +1,14 @@
 # Changes Log
 
+## 2.1.3-rc · RC4 validation candidate
+
+- Fixed the keyboard skip link so it focuses the current workspace and preserves the current route.
+- Corrected Playwright navigation waits, selector scope and the coverage label expectation. Added browser acceptance checks for TTS, all 25 scenarios, in-app links and local source bindings.
+- Added private screen-specific source file bindings to the existing Source Library. PDF page and video time are optional. The browser saves the linked files locally when supported, with a session fallback.
+- Added visual review samples across the 17 recordings and targeted checks for BSS, OM, CST360 and TTS. Confirmed two original transitions from the P0 queue.
+- Visually reviewed all 40 pages of the original Day 05 CST360 PDF. Recorded each page and corrected the evidence status of Order ID, since the source identifies a separate row icon as the trigger for historical BSS details.
+- The release remains a candidate. Edge file access is required for acceptance and GitHub Pages promotion.
+
 ## 2.1.2-rc · TTS exercise from Day 08
 
 - Implemented the TTS Quick Search sequence documented in the Day 08 recording. Added the six recorded search keys, a linked Ticket Title and Item Logs in the ticket details. Retained lookup by a familiar demo ID and support for earlier saved tickets.

@@ -10,6 +10,7 @@ async function run() {
   const url = process.env.FTTH_URL || pathToFileURL(resolve(__dirname, "../index.html")).href;
   const context = await browser.newContext({ viewport: { width: 1400, height: 980 } });
   const page = await context.newPage();
+  page.setDefaultTimeout(8000);
   const errors = [];
   const failures = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -18,7 +19,7 @@ async function run() {
   const nav = route => page.locator("#navigation").locator(`a[href="#${route}"]`).click();
   const visible = async locator => { await locator.waitFor({ state: "visible" }); };
   const heading = (name, region = page) => visible(region.getByRole("heading", { name, exact: true }));
-  const set = (name, value, region = page) => region.locator(`select[name="${name}"]`).selectOption(value);
+  const set = (name, value, region = page.locator("#workspace")) => region.locator(`select[name="${name}"]`).selectOption(value);
   const fill = (name, value, region = page) => region.locator(`[name="${name}"]`).fill(value);
   const modal = () => page.locator("#dialog");
   const closeModal = () => modal().getByRole("button", { name: "Close dialog", exact: true }).click();
@@ -36,7 +37,8 @@ async function run() {
     const all = await page.locator("#navigation a").evaluateAll(nodes => nodes.map(node => [node.hash.slice(1), node.textContent.trim()]));
     for (const [route] of all) {
       await nav(route);
-      await page.waitForURL("**/#" + route);
+      await page.waitForURL(target => target.hash === "#" + route);
+      await visible(page.locator(`#navigation a[href="#${route}"][aria-current="page"]`));
       await visible(page.locator("#workspace h1"));
       assert.equal(await page.locator("#navigation a[aria-current=page]").getAttribute("href"), "#" + route);
       assert.equal(await page.locator("body").evaluate(body => body.scrollWidth <= innerWidth), true, route + " overflows the page");
@@ -115,7 +117,7 @@ async function run() {
     await page.locator('button[data-sr-id]').first().click();
     await set("status", "Closed", modal());
     await modal().getByRole("button", { name: "Update SR", exact: true }).click();
-    await visible(page.getByText("Closed", { exact: true }));
+    await visible(page.locator("#workspace tbody").getByText("Closed", { exact: true }));
     pass("Conditional SR categories, Basic / Additional Information, saving and status update");
 
     await nav("tts");
@@ -140,7 +142,7 @@ async function run() {
     await press("ORD-001");
     await set("status", "Completed", modal());
     await modal().getByRole("button", { name: "Update order", exact: true }).click();
-    await visible(page.getByText("Network Activation", { exact: true }));
+    await visible(page.locator("#workspace tbody tr").filter({ hasText: "ORD-002" }).getByText("Network Activation", { exact: true }));
     await nav("subscription");
     await set("coverage", "No Free Port");
     await press("Check Availability");
@@ -255,6 +257,7 @@ async function run() {
     await page.setViewportSize({ width: 390, height: 835 });
     await page.getByRole("button", { name: "القائمة", exact: true }).click();
     await nav("training");
+    await visible(page.locator('#workspace a[href^="#case/"]').first());
     assert.equal(await page.locator("body").evaluate(body => body.scrollWidth <= innerWidth), true);
     assert.equal(await page.getByRole("button", { name: "القائمة", exact: true }).getAttribute("aria-expanded"), "false");
     pass("Mobile menu and responsive Training Mode");
@@ -264,7 +267,7 @@ async function run() {
     await press("Filter registry");
     await visible(page.getByText("Code Type", { exact: true }));
     await nav("coverage");
-    await visible(page.getByText("Decoded original frames", { exact: true }));
+    await visible(page.getByText("Extracted Frames · native decode", { exact: true }));
     await nav("customers");
     await fill("query", "DSL-003");
     await press("Search");

@@ -208,7 +208,6 @@ window.FtthRegistry = (() => {
     ["C360-02", "SR", "Service Request list", "cstRequests", "من تبويبات سجل المشترك."],
     ["C360-02", "TTS", "TTS list", "cstHistory", "من تبويبات سجل المشترك."],
     ["C360-02", "BSS Order", "BSS Order list", "cstHistory", "من تبويبات سجل المشترك."],
-    ["C360-02", "Order ID", "Historical BSS order details (BSS Order tab)", "cstHistoryDetails", "صف أمر موجود في BSS Order tab."],
     ["C360-02", "Check Details", "Usage details", "cstUsageDetails", "من قسم Consumption في بروفايل المشترك."],
     ["CST-01", "NST", "NST panel", "nstEvidence", "تبويب داخل CST360."],
     ["CST-01", "Super Agent", "Super Agent panel", "cstSuperAgent", "تبويب داخل CST360."],
@@ -216,13 +215,16 @@ window.FtthRegistry = (() => {
     ["CST-04", "Check availability", "Check availability result", "cstAvailability", "داخل Advanced Search في مثال المصدر."],
     ["TTS-01", "Search", "Search Tickets · Result", "ttsSearchEvidence", "Quick Search بعد اختيار نوع البحث وكتابة المفتاح."],
     ["TTS-01", "Ticket Title", "View ticket", "ttsTitleEvidence", "عنوان تذكرة ظهر في نتيجة البحث."],
-    ["TTS-02", "Item Logs", "Ticket update history", "ttsLogEvidence", "داخل View ticket بعد فتح التذكرة."]
+    ["TTS-02", "Item Logs", "Ticket update history", "ttsLogEvidence", "داخل View ticket بعد فتح التذكرة."],
+    ["C360-01", "Search", "Customer 360 Overview", "cstProfileSearch", "البحث برقم الأرضي في المثال الموثق في ص3–4."],
+    ["OM-01", "Search", "Order Query Results", "omSearchEvidence", "بعد اختيار نوع المشترك وتعبئة مفتاح البحث كما يظهر في ص4–5."]
   ];
   for (const [id, label, destination, source, originalContext] of confirmations) {
     const item = records.find(screen => screen.id === id)?.controls.find(control => control.label === label);
     if (item && evidence[source]) Object.assign(item, { source, sourceDestination: destination, originalContext });
   }
   const shown = {
+    "C360-02": { "Port Status": "cstPortOverview", "Order ID": "cstHistoryDetails" },
     "CST-01": {
       "Get Online Service": "cstPortList", "Get MAC Address": "cstPortList",
       "Get Customer IP": "cstPortList", "Restart Port": "cstPortList"
@@ -230,9 +232,11 @@ window.FtthRegistry = (() => {
     "CST-03": { "Get Suspension History": "cstSuperAgent" },
     "CST-04": { Search: "cstAdvanced", "Search by": "cstAdvanced" },
     "NST-01": { "Query AAA Session": "nstEvidence", "LDAP Profile": "nstEvidence", "Session Logs": "nstEvidence" },
-    "TTS-01": { "Search by": "ttsSearchEvidence" },
+    "TTS-01": { "Quick Search": "ttsSearchEvidence", "Search by": "ttsSearchEvidence" },
     "TTS-02": { "Update": "ttsUpdateEvidence", "Add Log Entry": "ttsUpdateEvidence", "Reset": "ttsUpdateEvidence", "Supporter Group": "ttsAssignEvidence" },
     "ASSIA-01": { "Clear View": "assiaClearEvidence" },
+    "OM-01": { "Subscriber Type": "omSearchEvidence" },
+    "OM-02": { "Current Activity": "omActivitiesEvidence", "Order Status": "omActivitiesEvidence" },
     "HDM-01": {
       "Get device basic info": "hdmView", "Get number of connected devices": "hdmView", "Get WLAN list": "hdmView",
       "Reset CPE": "hdmView"
