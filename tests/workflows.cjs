@@ -150,6 +150,24 @@ lab.submit("new-ticket",{type:"WCAP",team:"FTTH Field Support",note:"Synthetic O
 assert.equal(S.data.tt[0].title,"Duplicated ONT ID");
 lab.submit("ticket-update",{id:S.data.tt[0].id,status:"Closed",team:"FTTH Field Support",note:"Synthetic closure"});
 assert.equal(S.data.tt[0].status,"Closed");
+lab.go("tts");
+for (const [mode, query] of [["Ticket Number","TT-009"],["DSL Phone","DSL-009"],["Account Number","ACC-009"],
+  ["User Name","مينا ميخائيل"],["Domain Name","LAB.INVALID"],["FCC ID","FCC-009"]]) {
+  lab.submit("tts-search", {query, mode});
+  check(/data-ticket="TT-009"/);
+  if (mode !== "Domain Name") assert(!lab.root.innerHTML.includes('data-ticket="TT-001"'), mode);
+}
+lab.submit("tts-search", {query:"ACC-009", mode:"DSL Phone"});
+assert(!lab.root.innerHTML.includes('data-ticket="TT-009"'));
+lab.click("ticket", "TT-009");
+check(/Ticket Details · TT-009/,lab.dialog);
+check(/<summary>Item Logs<\/summary>/,lab.dialog);
+check(/Add Log Entry/,lab.dialog);
+lab.submit("ticket-update", {id:"TT-009",status:"Waiting for response",team:"NOC",note:"QA demo log"});
+const ticketAfterReload = application(lab.storage,"#tts");
+ticketAfterReload.click("ticket","TT-009");
+assert.match(ticketAfterReload.dialog.innerHTML,/QA demo log/);
+assert.match(ticketAfterReload.dialog.innerHTML,/<option selected>Waiting for response/);
 lab.go("adf");
 lab.submit("adf",{type:"Status Code",code:"99"});
 check(/Major Fault/);

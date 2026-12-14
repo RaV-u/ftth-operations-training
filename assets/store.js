@@ -10,7 +10,8 @@ window.FtthStore = (() => {
     ["FTTH", "Consumer", "Pending", "Home 70", 70, 0, 0, 0, "Off", "Off", null, "No recent logs"],
     ["VDSL", "Commercial", "Active", "Business 70", 70, 84, 64, 80, "—", "—", null, "Accepted"],
     ["FTTH", "Consumer", "Active", "Voice Only", 0, 130, 0, 0, "Off", "Stable", -19.7, "No data product"],
-    ["VDSL", "Consumer", "Active", "Home 30", 30, 48, 27, 42, "—", "—", null, "Accepted"]
+    ["VDSL", "Consumer", "Active", "Home 30", 30, 48, 27, 42, "—", "—", null, "Accepted"],
+    ["FTTH", "Consumer", "Active", "Home 70", 70, 135, 68, 92, "Off", "Stable", -18.9, "Repeated sessions"]
   ];
 
   function customer(index, values, name) {
@@ -28,9 +29,13 @@ window.FtthStore = (() => {
   function seed() {
     return {
       version: 2, active: "LAB-001", next: 20,
-      customers: sample.map((values, index) => customer(index + 1, values, "عميل تدريبي " + (index + 1))),
+      customers: sample.map((values, index) => customer(index + 1, values, index === 8 ? "مينا ميخائيل" : "عميل تدريبي " + (index + 1))),
       sr: [],
-      tt: [{ id: "TT-001", customer: "LAB-002", type: "Logical Instability", team: "NOC", status: "Open", notes: ["تذكرة سابقة للتدريب."] }],
+      tt: [
+        { id: "TT-001", customer: "LAB-002", type: "Logical Instability", team: "NOC", status: "Open", notes: ["تذكرة سابقة للتدريب."] },
+        { id: "TT-009", customer: "LAB-009", title: "Logical Instability · FTTH", type: "Logical Instability", team: "NOC",
+          status: "Waiting for customer", fccId: "FCC-009", notes: ["سجل تجريبي. العميل أفاد إن الإنترنت بيفصل ويرجع."] }
+      ],
       orders: [
         { id: "ORD-001", customer: "LAB-005", type: "New Registration", service: "Fixed Voice", activity: "Survey", status: "In Progress", error: "—", timeout: "Yes", notes: ["Survey قيد المتابعة."] },
         { id: "ORD-002", parentOrderId: "ORD-001", customer: "LAB-005", type: "New Registration", service: "FBB", activity: "Awaiting FV", status: "Pending", error: "—", timeout: "No", notes: ["مرتبط بالطلب ORD-001."] },
@@ -48,7 +53,14 @@ window.FtthStore = (() => {
   let data = seed();
   try {
     const raw = JSON.parse(localStorage.getItem(key) || "null");
-    if (raw?.version === 2 && raw.customers?.length && raw.training && Array.isArray(raw.activity)) data = { ...raw, ir: Array.isArray(raw.ir) ? raw.ir : [] };
+    if (raw?.version === 2 && raw.customers?.length && raw.training && Array.isArray(raw.activity)) {
+      const demoCustomer = data.customers.find(item => item.id === "LAB-009");
+      const demoTicket = data.tt.find(item => item.id === "TT-009");
+      if (!raw.customers.some(item => item.id === demoCustomer.id)) raw.customers.push(demoCustomer);
+      if (!Array.isArray(raw.tt)) raw.tt = [];
+      if (!raw.tt.some(item => item.id === demoTicket.id)) raw.tt.push(demoTicket);
+      data = { ...raw, ir: Array.isArray(raw.ir) ? raw.ir : [] };
+    }
   } catch (error) {
     storageAvailable = error.name === "SyntaxError";
   }
@@ -115,7 +127,8 @@ window.FtthStore = (() => {
 window.FtthModel = {
   cstSearchModes: ["Service Number / Account / ONT Serial", "Customer number", "Username", "WAN IP", "ONT serial"],
   customerRecordTabs: { OM: "cstOrders", TT: "cstRequests", SR: "cstRequests", TTS: "cstHistory", "BSS Order": "cstHistory" },
-  ticketStates: ["Open", "In Progress", "Closed"],
+  ticketSearchModes: ["All demo fields", "Ticket Number", "DSL Phone", "Account Number", "User Name", "Domain Name", "FCC ID"],
+  ticketStates: ["Open", "In Progress", "Waiting for response", "Waiting for research", "Waiting for customer", "Waiting for IT", "Automation In Progress", "Closed"],
   ticketTeams: ["NOC", "FO-Fiber", "FTTH Field Support", "Back Office", "Billing", "UNMS"],
   ticketProblems: ["Logical Instability", "Slowness", "Browsing All Sites", "WCAP", "High Attenuation",
     "Data & Voice Down", "Payment Not Clear", "Installation Delay"],

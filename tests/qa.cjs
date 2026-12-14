@@ -125,12 +125,13 @@ async function run() {
     await set("status", "Closed", modal());
     await set("team", "Billing", modal());
     await fill("note", "Closed by QA", modal());
-    await modal().getByRole("button", { name: "Update ticket", exact: true }).click();
+    await modal().getByRole("button", { name: "Update", exact: true }).click();
     await press("Advanced Search");
     await set("status", "Closed");
     await press("Search");
     assert.equal(await page.locator("tbody tr").count(), 1);
-    await page.locator("button[data-ticket]").click();
+    await page.locator("button[data-ticket]").first().click();
+    await modal().getByText("Item Logs", { exact: true }).click();
     await visible(modal().getByText("Closed by QA", { exact: true }));
     await closeModal();
     pass("TTS creation, assignment, closure, comments and Advanced Search");
@@ -248,7 +249,7 @@ async function run() {
     await press("Reset Demo Data");
     await modal().getByRole("button", { name: "Reset Demo Data", exact: true }).click();
     await heading("تمارين الدعم الفني");
-    assert.equal(await page.evaluate(() => window.FtthStore.data.customers.length), 8);
+    assert.equal(await page.evaluate(() => window.FtthStore.data.customers.length), 9);
     assert.equal(await page.evaluate(() => window.FtthStore.data.sr.length), 0);
     pass("Reset restores demo records");
     await page.setViewportSize({ width: 390, height: 835 });

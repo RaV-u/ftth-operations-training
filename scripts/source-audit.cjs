@@ -24,7 +24,7 @@ const data = [
   ["Extracted Frames", totals.extractedFrames, "Native source video frames decoded and matched to PTS. Individual images were saved for candidates."],
   ["Candidate Screenshots", totals.candidates, "Images selected from change detection and timing anchors."],
   ["OCR Processed", totals.ocr, "Candidate images processed by OCR."],
-  ["Visually Reviewed", totals.visual, "Unique candidate frames listed in the current visual-review ledger. Historical observations remain in the report."],
+  ["Visually Reviewed", totals.visual, "Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report."],
   ["Confirmed Screens", totals.confirmedScreens, "Distinct source screens or panels named in the current visual-review ledger."],
   ["Registered Workbench screens", registry.length, "Simulator registry groups."],
   ["Registry controls", totals.controls, "Rows with a control label."],
@@ -82,7 +82,7 @@ if (directory) {
     ];
   }));
   writeTSV(directory, "Screen-Registry.tsv", ["ID","System","Screen","Route","Control","Type","Workbench condition","Options","Workbench destination","Original destination","Original context observed","Original status","Priority","Evidence gap","PDF","Page","Recording","PTS seconds"], rows);
-  writeTSV(directory, "Visual-Review.tsv", ["Document","Page","Recording","Frame","PTS seconds","Topic","Visible panels"],
-    reviews.flatMap(doc => doc.review.map(row => [doc.pdf,row.page,doc.recording,row.frame,row.seconds,row.topic,row.screens.join(" | ")])));
+  writeTSV(directory, "Visual-Review.tsv", ["Document","Page","Recording","Frame","PTS seconds","Capture","Topic","Visible panels"],
+    reviews.flatMap(doc => doc.review.map(row => [doc.pdf,row.page,doc.recording,row.frame,row.seconds,row.capture || "Indexed candidate",row.topic,row.screens.join(" | ")])));
 }
 console.log(JSON.stringify({totals, priorities}, null, 2));

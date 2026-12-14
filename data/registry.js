@@ -77,11 +77,16 @@ window.FtthRegistry = (() => {
       C("Quick Search", "Tab", "TTS-01"), C("Advanced Search", "Tab", "TTS-01"),
       C("Ticket Status", "Dropdown", "TTS-01", "داخل Advanced Search.", ["All", ...model.ticketStates]),
       C("Search", "Button", "TTS-01"), C("Ticket Number", "Button", "TTS-02", "من النتائج."),
-      C("New mock ticket", "Button", "TTS-03")
+      C("New mock ticket", "Button", "TTS-03"),
+      C("Search by", "Dropdown", "TTS-01", "قبل إدخال مفتاح البحث.", model.ticketSearchModes),
+      C("Ticket Title", "Button", "TTS-02", "من نتيجة البحث.")
     ]),
     S("TTS-02", "TTS", "Ticket Details", "tts", "tickets", [
       C("Ticket Status", "Dropdown", "TTS-02", "على التذكرة المفتوحة.", model.ticketStates),
-      C("Assignment", "Dropdown", "TTS-02", "داخل سجل التذكرة.", model.ticketTeams), C("Add Comment", "Input", "TTS-02"), C("Update ticket", "Button", "TTS-01")
+      C("Supporter Group", "Dropdown", "TTS-02", "داخل سجل التذكرة.", model.ticketTeams),
+      C("Add Log Entry", "Input", "TTS-02"), C("Update", "Button", "TTS-01"),
+      C("Item Logs", "Disclosure", "TTS-02", "داخل تفاصيل التذكرة."),
+      C("Reset", "Button", "TTS-02", "يرجع القيم قبل الحفظ.")
     ]),
     S("TTS-03", "TTS", "Create Mock Trouble Ticket", "tts", "tickets", [
       C("Problem", "Dropdown", "TTS-03", "نوع التذكرة التجريبية.", model.ticketProblems), C("Assignment", "Dropdown", "TTS-03", "الفريق التجريبي.", model.ticketTeams),
@@ -208,7 +213,10 @@ window.FtthRegistry = (() => {
     ["CST-01", "NST", "NST panel", "nstEvidence", "تبويب داخل CST360."],
     ["CST-01", "Super Agent", "Super Agent panel", "cstSuperAgent", "تبويب داخل CST360."],
     ["CST-01", "Advanced Search", "Advanced Search panel", "cstAdvanced", "خيار Advanced Search في CST360."],
-    ["CST-04", "Check availability", "Check availability result", "cstAvailability", "داخل Advanced Search في مثال المصدر."]
+    ["CST-04", "Check availability", "Check availability result", "cstAvailability", "داخل Advanced Search في مثال المصدر."],
+    ["TTS-01", "Search", "Search Tickets · Result", "ttsSearchEvidence", "Quick Search بعد اختيار نوع البحث وكتابة المفتاح."],
+    ["TTS-01", "Ticket Title", "View ticket", "ttsTitleEvidence", "عنوان تذكرة ظهر في نتيجة البحث."],
+    ["TTS-02", "Item Logs", "Ticket update history", "ttsLogEvidence", "داخل View ticket بعد فتح التذكرة."]
   ];
   for (const [id, label, destination, source, originalContext] of confirmations) {
     const item = records.find(screen => screen.id === id)?.controls.find(control => control.label === label);
@@ -222,7 +230,8 @@ window.FtthRegistry = (() => {
     "CST-03": { "Get Suspension History": "cstSuperAgent" },
     "CST-04": { Search: "cstAdvanced", "Search by": "cstAdvanced" },
     "NST-01": { "Query AAA Session": "nstEvidence", "LDAP Profile": "nstEvidence", "Session Logs": "nstEvidence" },
-    "TTS-02": { "Update ticket": "ttsUpdateEvidence" },
+    "TTS-01": { "Search by": "ttsSearchEvidence" },
+    "TTS-02": { "Update": "ttsUpdateEvidence", "Add Log Entry": "ttsUpdateEvidence", "Reset": "ttsUpdateEvidence", "Supporter Group": "ttsAssignEvidence" },
     "ASSIA-01": { "Clear View": "assiaClearEvidence" },
     "HDM-01": {
       "Get device basic info": "hdmView", "Get number of connected devices": "hdmView", "Get WLAN list": "hdmView",

@@ -45,7 +45,7 @@ window.FtthViews = (() => {
   const field = (label, name, inner) => `<label class="field"><span>${text(label)}</span>${inner}</label>`;
   const input = (label, name, value = "", options = "") => field(label, name, `<input name="${name}" value="${text(value)}" ${options}>`);
   const select = (label, name, values, selected = "") => field(label, name, `<select name="${name}">${values.map(value => `<option${value === selected ? " selected" : ""}>${text(value)}</option>`).join("")}</select>`);
-  const textarea = (label, name, required = false) => field(label, name, `<textarea name="${name}" maxlength="400"${required ? " required" : ""}></textarea>`);
+  const textarea = (label, name, required = false, maxLength = 400) => field(label, name, `<textarea name="${name}" maxlength="${maxLength}"${required ? " required" : ""}></textarea>`);
   const fields = (...body) => `<div class="form-grid">${body.join("")}</div>`;
   const actions = (...content) => `<div class="actions">${content.join("")}</div>`;
   const ref = id => sources[id] ? `<button type="button" class="source-link" data-source="${id}">↗ ${text(sources[id].title)}</button>` : "";
@@ -219,11 +219,34 @@ window.FtthViews = (() => {
     const query = ctx.ticketQuery || "";
     const filter = ctx.ticketFilter || "All";
     const current = ctx.ticketTab || "Quick Search";
-    const tickets = S.data.tt.filter(item => matches(item.id + " " + item.customer + " " + item.type + " " + (S.data.customers.find(c => c.id === item.customer)?.number || ""), query) && (filter === "All" || filter === item.status));
-    const search = form("tts-search", fields(input("Ticket Number / Customer / Service Number", "query", query, 'maxlength="32"'),
+    const mode = ctx.ticketMode || model.ticketSearchModes[0];
+    const customers = new Map(S.data.customers.map(customer => [customer.id, customer]));
+    const tickets = S.data.tt.filter(item => {
+      const customer = customers.get(item.customer);
+      const searchKeys = {
+        "Ticket Number": item.id,
+        "DSL Phone": customer?.number,
+        "Account Number": customer?.account,
+        "User Name": customer?.name,
+        "Domain Name": "LAB.INVALID",
+        "FCC ID": item.fccId
+      };
+      const value = searchKeys[mode] ?? (mode === model.ticketSearchModes[0]
+        ? [item.customer, item.type, item.title, ...Object.values(searchKeys)].join(" ") : "");
+      return matches(value, query) && (filter === "All" || filter === item.status);
+    });
+    const search = form("tts-search", fields(select("Search by", "mode", model.ticketSearchModes, mode),
+      input("Ticket Number / Customer / Service Number", "query", query, 'maxlength="48"'),
       current === "Advanced Search" ? select("Ticket Status", "status", ["All", ...model.ticketStates], filter) : "") + actions(submit("Search"), create("New mock ticket", "new-ticket")));
-    const rows = tickets.map(t => [`<button class="text-link" type="button" data-ticket="${t.id}">${t.id}</button>`, text(t.customer), text(t.type), text(t.team), badge(t.status, tone(t.status))]);
-    return show("Trouble Tickets", tabBar(["Quick Search", "Advanced Search"], current, "ticket-tab") + search + table(["Ticket Number", "Customer", "Problem", "Assignment", "Status"], rows) + ref("tickets"));
+    const rows = tickets.map(t => {
+      const customer = customers.get(t.customer);
+      const open = label => `<button class="text-link" type="button" data-ticket="${text(t.id)}">${text(label)}</button>`;
+      return [open(t.id), open(t.title || t.type), text(customer?.tech), text(t.type), badge(t.status, tone(t.status)),
+        text(customer?.name || t.customer), text(customer?.account), text(t.team)];
+    });
+    return show("Trouble Tickets", tabBar(["Quick Search", "Advanced Search"], current, "ticket-tab") + search +
+      table(["ID", "Ticket Title", "Platform", "Problem", "Status", "User Name", "Account Number", "Assignment"], rows) +
+      p("مثال للتدريب · مينا ميخائيل · DSL-009 · ACC-009 · TT-009 · FCC-009") + ref("ttsSearchEvidence"));
   }
 
   function om(ctx) {
@@ -422,7 +445,7 @@ window.FtthViews = (() => {
       ["Extracted Frames · native decode", format(totals.extractedFrames)],
       ["Candidate Screenshots", format(totals.candidates)],
       ["OCR Processed", format(totals.ocr)],
-      ["Visually Reviewed · candidate frames logged", format(totals.visual)],
+      ["Visually Reviewed · recording frames logged", format(totals.visual)],
       ["Confirmed Screens · distinct source panels", format(totals.confirmedScreens)],
       ["Registered Workbench screens", format(registry.length)],
       ["Control inventory", format(totals.controls)],

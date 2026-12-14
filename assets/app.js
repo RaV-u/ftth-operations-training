@@ -84,6 +84,7 @@
     if (route === "tts" && ctx.arg === "duplicated-ont") {
       ctx.ticketQuery = "";
       ctx.ticketFilter = "All";
+      ctx.ticketMode = M.ticketSearchModes[0];
     }
     if (route === "case") {
       const item = safeCaseId(ctx.arg);
@@ -211,11 +212,13 @@
   function openTicket(id) {
     const item = S.data.tt.find(t => t.id === id);
     if (!item) return;
-    modal("Ticket Details · " + id, V.facts([["Customer", item.customer], ["Problem", item.type], ["Status", item.status]]) +
-      (item.title ? V.facts([["Ticket Title", item.title]]) : "") + V.form("ticket-update", `<input type="hidden" name="id" value="${id}">` + V.fields(V.select("Ticket Status", "status", options, item.status),
-        V.select("Assignment", "team", teams, item.team)) + V.textarea("Add Comment", "note") +
-        V.actions(V.submit("Update ticket"), V.ref("tickets"))) +
-      `<h3>Comments</h3><ul class="comments">${item.notes.map(note => `<li dir="auto">${V.text(note)}</li>`).join("")}</ul>`);
+    modal("Ticket Details · " + id, V.facts([["Ticket Title", item.title || item.type], ["Customer", item.customer],
+      ["Problem", item.type], ["Status", item.status], ["FCC ID", item.fccId]]) +
+      V.form("ticket-update", `<input type="hidden" name="id" value="${V.text(id)}">` +
+        V.fields(V.select("Ticket Status", "status", options, item.status), V.select("Supporter Group", "team", teams, item.team)) +
+        V.textarea("Add Log Entry", "note", false, 2000) +
+        V.actions(V.submit("Update"), '<button class="button secondary" type="reset">Reset</button>', V.ref("ttsUpdateEvidence"))) +
+      `<details><summary>Item Logs</summary><ul class="comments">${item.notes.map(note => `<li dir="auto">${V.text(note)}</li>`).join("")}</ul>${V.ref("ttsLogEvidence")}</details>`);
   }
 
   function openOrder(id) {
@@ -409,9 +412,10 @@
       S.record("SR Update", id + " · " + status, item.customer);
       close(); render(); toast("تم تحديث " + id);
     },
-    "tts-search"({ query, status }) {
+    "tts-search"({ query, status, mode }) {
       ctx.ticketQuery = query;
       ctx.ticketFilter = status || "All";
+      ctx.ticketMode = mode || M.ticketSearchModes[0];
       render();
     },
     "new-ticket"({ type, note, team }) {
@@ -422,12 +426,14 @@
       S.record("Trouble Ticket", item.id + " · " + type);
       ctx.ticketQuery = "";
       ctx.ticketFilter = "All";
+      ctx.ticketMode = M.ticketSearchModes[0];
       render(); toast("تم إنشاء " + item.id);
       openTicket(item.id);
     },
-    "ticket-update"({ id, status, team, note }) {
+    "ticket-update"({ id, status, team, note = "" }) {
       const item = S.data.tt.find(t => t.id === id);
       if (!item) return;
+      if (note.length > 2000) return toast("اكتب تعليق لا يزيد عن 2000 حرف.");
       item.status = status;
       item.team = team;
       if (note.trim()) item.notes.push(note.trim());

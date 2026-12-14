@@ -732,6 +732,66 @@ window.FtthVisualReview = [
     "pagesTotal": 22,
     "review": [
       {
+        "page": 1,
+        "seconds": 93.7,
+        "frame": 2811,
+        "topic": "Opening slide",
+        "screens": [],
+        "capture": "Manual seek"
+      },
+      {
+        "page": 2,
+        "seconds": 96.188,
+        "frame": 2885,
+        "topic": "Contents",
+        "screens": []
+      },
+      {
+        "page": 3,
+        "seconds": 100.654,
+        "frame": 3019,
+        "topic": "TTS login fields",
+        "screens": [
+          "TTS Login"
+        ]
+      },
+      {
+        "page": 4,
+        "seconds": 109.254,
+        "frame": 3277,
+        "topic": "Quick Search with six search keys",
+        "screens": [
+          "TTS Quick Search"
+        ]
+      },
+      {
+        "page": 5,
+        "seconds": 114.954,
+        "frame": 3448,
+        "topic": "Search Tickets result and Ticket Title link",
+        "screens": [
+          "TTS Search Tickets"
+        ]
+      },
+      {
+        "page": 6,
+        "seconds": 125.154,
+        "frame": 3754,
+        "topic": "View ticket with Add Log Entry and Item Logs",
+        "screens": [
+          "TTS View ticket"
+        ]
+      },
+      {
+        "page": 7,
+        "seconds": 130.888,
+        "frame": 3926,
+        "topic": "Item Logs examples with Group Of and Ticket Info",
+        "screens": [
+          "TTS Ticket update history"
+        ]
+      },
+      {
         "page": 8,
         "seconds": 144.354,
         "frame": 4330,
@@ -739,6 +799,110 @@ window.FtthVisualReview = [
         "screens": [
           "TTS Updating Tickets"
         ]
+      },
+      {
+        "page": 9,
+        "seconds": 152.854,
+        "frame": 4585,
+        "topic": "Supporter Group dropdown and Ticket Manager",
+        "screens": [
+          "TTS Supporter Group"
+        ]
+      },
+      {
+        "page": 10,
+        "seconds": 155.154,
+        "frame": 4654,
+        "topic": "Fields and categories checked before creating a ticket",
+        "screens": []
+      },
+      {
+        "page": 11,
+        "seconds": 159.588,
+        "frame": 4787,
+        "topic": "Timing and checks for update or escalation",
+        "screens": []
+      },
+      {
+        "page": 12,
+        "seconds": 167.721,
+        "frame": 5031,
+        "topic": "Previous IW updates and CC-Follow up archive",
+        "screens": []
+      },
+      {
+        "page": 13,
+        "seconds": 171.688,
+        "frame": 5150,
+        "topic": "Exception cases and repeat troubleshooting",
+        "screens": []
+      },
+      {
+        "page": 14,
+        "seconds": 180.654,
+        "frame": 5419,
+        "topic": "IR record form and physical case handling",
+        "screens": [
+          "TTS IR Add new record"
+        ]
+      },
+      {
+        "page": 15,
+        "seconds": 184.788,
+        "frame": 5543,
+        "topic": "Validation and Clear View before repeat physical escalation",
+        "screens": []
+      },
+      {
+        "page": 16,
+        "seconds": 188.888,
+        "frame": 5666,
+        "topic": "TTS cases by pool and ticket state",
+        "screens": []
+      },
+      {
+        "page": 17,
+        "seconds": 193.254,
+        "frame": 5797,
+        "topic": "Closing Tickets Rules and Automation in Progress",
+        "screens": []
+      },
+      {
+        "page": 18,
+        "seconds": 198.121,
+        "frame": 5943,
+        "topic": "Closing exceptions involving FCC and a different complaint",
+        "screens": []
+      },
+      {
+        "page": 19,
+        "seconds": 202.754,
+        "frame": 6082,
+        "topic": "Ticket Status decision tree",
+        "screens": []
+      },
+      {
+        "page": 20,
+        "seconds": 207.154,
+        "frame": 6214,
+        "topic": "Pool Function table",
+        "screens": []
+      },
+      {
+        "page": 21,
+        "seconds": 207.9,
+        "frame": 6237,
+        "topic": "Pool Function table at viewer position 21",
+        "screens": [],
+        "capture": "Manual seek"
+      },
+      {
+        "page": 22,
+        "seconds": 210.9,
+        "frame": 6327,
+        "topic": "Closing slide at 22/22",
+        "screens": [],
+        "capture": "Manual seek"
       }
     ]
   },
@@ -927,6 +1091,121 @@ window.FtthVisualReview = [
         "screens": [
           "HG630/DG8045 WLAN settings"
         ]
+      }
+    ]
+  },
+  {
+    "recording": "2026-12-05 23-21-46(1).mkv",
+    "pdf": "08-TTS tool part2.pdf",
+    "pagesTotal": 14,
+    "review": [
+      {
+        "page": 1,
+        "seconds": 228.254,
+        "frame": 6847,
+        "topic": "Title",
+        "screens": []
+      },
+      {
+        "page": 2,
+        "seconds": 231.021,
+        "frame": 6930,
+        "topic": "Withdraw Tickets: Supporter Group then Ticket Manager",
+        "screens": [
+          "TTS Supporter Group"
+        ]
+      },
+      {
+        "page": 3,
+        "seconds": 235.688,
+        "frame": 7070,
+        "topic": "Exception case with IR Add new record",
+        "screens": [
+          "TTS IR Add new record"
+        ]
+      },
+      {
+        "page": 4,
+        "seconds": 239.954,
+        "frame": 7198,
+        "topic": "Repeat physical case verification and ASSIA",
+        "screens": []
+      },
+      {
+        "page": 5,
+        "seconds": 246.921,
+        "frame": 7407,
+        "topic": "Problem and Ticket Title check before update",
+        "screens": [
+          "TTS View ticket"
+        ]
+      },
+      {
+        "page": 6,
+        "seconds": 252.488,
+        "frame": 7574,
+        "topic": "Category and pool rules for repeat cases",
+        "screens": []
+      },
+      {
+        "page": 7,
+        "seconds": 258.188,
+        "frame": 7745,
+        "topic": "Closing reason and Sub Closing Reason",
+        "screens": [
+          "TTS Closing Reason"
+        ]
+      },
+      {
+        "page": 8,
+        "seconds": 264.088,
+        "frame": 7922,
+        "topic": "Ticket status, Automation In Progress and close",
+        "screens": []
+      },
+      {
+        "page": 9,
+        "seconds": 267.688,
+        "frame": 8030,
+        "topic": "First-level pool definitions",
+        "screens": []
+      },
+      {
+        "page": 10,
+        "seconds": 272.688,
+        "frame": 8180,
+        "topic": "Second-level pool definitions",
+        "screens": []
+      },
+      {
+        "page": 11,
+        "seconds": 275.521,
+        "frame": 8265,
+        "topic": "IU Maintenance and Coordinator Team example",
+        "screens": []
+      },
+      {
+        "page": 12,
+        "seconds": 279.154,
+        "frame": 8374,
+        "topic": "Escalation Matrix Special SLA",
+        "screens": []
+      },
+      {
+        "page": 13,
+        "seconds": 281.2,
+        "frame": 8436,
+        "topic": "Escalation Matrix Special SLA at viewer position 13",
+        "screens": [],
+        "capture": "Manual seek"
+      },
+      {
+        "page": 14,
+        "seconds": 283.9,
+        "frame": 8517,
+        "topic": "Closing slide at 14/14",
+        "screens": [],
+        "capture": "Manual seek"
       }
     ]
   }

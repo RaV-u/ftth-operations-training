@@ -1,5 +1,12 @@
 # Changes Log
 
+## 2.1.2-rc · TTS exercise from Day 08
+
+- Implemented the TTS Quick Search sequence documented in the Day 08 recording. Added the six recorded search keys, a linked Ticket Title and Item Logs in the ticket details. Retained lookup by a familiar demo ID and support for earlier saved tickets.
+- Added the synthetic customer «مينا ميخائيل» and ticket `TT-009`. Older saved workspaces obtain the example on opening and retain existing drafts, customer selections and training attempts.
+- Added page and timing evidence for both TTS PDFs in the Day 08 recording. Marked Search, Ticket Title and Item Logs as three documented transitions. Update, Reset, Add Log Entry and Supporter Group retain a label-observed status for the original source.
+- Kept the Workbench stylesheet and 25 scenario definitions. Updated the local event and browser tests to cover the revised labels and results.
+
 ## 2.1.1-rc · Coverage reconciliation
 
 - Unified the coverage figures across the reports and dashboard. The figures track native decode, candidate images, OCR, documented visual review and visible panels.

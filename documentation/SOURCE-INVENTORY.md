@@ -23,15 +23,15 @@
 | Extracted Frames | 253,367 | Native source video frames decoded and matched to PTS. Individual images were saved for candidates. |
 | Candidate Screenshots | 5,285 | Images selected from change detection and timing anchors. |
 | OCR Processed | 5,285 | Candidate images processed by OCR. |
-| Visually Reviewed | 84 | Unique candidate frames listed in the current visual-review ledger. Historical observations remain in the report. |
-| Confirmed Screens | 56 | Distinct source screens or panels named in the current visual-review ledger. |
+| Visually Reviewed | 119 | Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report. |
+| Confirmed Screens | 64 | Distinct source screens or panels named in the current visual-review ledger. |
 | Registered Workbench screens | 37 | Simulator registry groups. |
-| Registry controls | 255 | Rows with a control label. |
+| Registry controls | 259 | Rows with a control label. |
 | Registry reference rows | 1 | Reference-only rows with no control. |
-| Workbench destination mapped | 224 | Control rows with a simulator destination. |
-| Confirmed original-destination rows | 16 | Control rows with direct evidence of an original destination. |
-| Unique original transitions | 14 | Duplicate representations of the same action and destination removed. |
-| Rows awaiting original evidence | 216 | Original research queue. See the P0–P2 classification. |
+| Workbench destination mapped | 228 | Control rows with a simulator destination. |
+| Confirmed original-destination rows | 19 | Control rows with direct evidence of an original destination. |
+| Unique original transitions | 17 | Duplicate representations of the same action and destination removed. |
+| Rows awaiting original evidence | 217 | Original research queue. See the P0–P2 classification. |
 | Workbench-only controls | 23 | Local training interactions with no asserted original destination. |
 | Historically indexed PDFs | 154 | Historical inventory count. |
 | Known indexed PDF pages | 442 | Lower bound. Page totals for 131 PDFs remain unverified. |
@@ -49,7 +49,7 @@ Total recording duration: 02:20:46.560.
 | `13(1).mkv` | 00:04:02.033 | 7,259 | 220 | 220 | 0 |
 | `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 0 |
 | `2026-12-05 22-56-27(1).mkv` | 00:18:44.566 | 33,735 | 546 | 546 | 7 |
-| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 10 |
+| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 45 |
 | `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 0 |
 | `2026-12-13 10-58-02.mkv` | 00:00:00.166 | 3 | 2 | 2 | 0 |
 | `2026-12-13 10-58-07.mkv` | 00:04:24.700 | 7,939 | 217 | 217 | 0 |

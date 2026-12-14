@@ -1,5 +1,16 @@
 # QA Report
 
+## 2.1.2-rc · 14 December 2026
+
+| Environment | Test | Outcome |
+|---|---|---|
+| Branch candidate, Node event harness | TTS search and details | All six recorded search modes resolve the named demo example. A mismatched search key returned no ticket. Ticket details showed the title, Add Log Entry and Item Logs. |
+| Branch candidate, Node event harness | TTS updates | Changed TT-009 from Waiting for customer to Waiting for response. Reloaded the app with the same storage and verified the new status and log. |
+| Branch candidate, Node data check | Saved workspaces | Opened a simulated older state. Added the demo customer and ticket once, retained the saved WCAP answer, and checked reload without duplicates. |
+| Branch candidate, Node event harness | Regression | All 25 scenario replays passed, with persisted answers and final scores. Both source reports match the generated coverage. |
+| Edge | Candidate rendering | Edge connected again. The browser could not reach the local server for the branch candidate. The published build has its separate Edge results below. |
+| Offline ZIP | Archive and app tests | The release archive passed integrity and extraction. The extracted app passed Node data and event tests. Direct opening of the extracted index in Edge is still pending. |
+
 ## 2.1.1-rc · 13 December 2026
 
 | Environment | Test | Outcome |

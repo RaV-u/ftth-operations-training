@@ -50,16 +50,16 @@ The capture detector can miss a very short or small overlay, and can flag scroll
 
 The previous Source Inventory tracked the 2 fps scan. The Deep Source Audit tracked the later native-frame scan. This candidate generates the same coverage block for both documents and uses the same totals in the dashboard. Visually Reviewed counts only source frames with a dated entry in the current review ledger. Confirmed Screens counts the distinct named panels visible in those frames. Earlier direct observations remain in the evidence table above.
 
-The prior TSV had 253 data rows, comprising 252 controls and one reference. Its 242 rows without an original destination included the reference row. All prior entries were reevaluated for evidence status. Three newly registered controls bring the inventory to 255 controls plus one reference. Direct evidence supports 16 rows and 14 distinct original transitions. The 239 controls without a confirmed original destination contain 216 rows awaiting source evidence and 23 Workbench-only controls. Simulator navigation accounts for 224 controls.
+The prior TSV had 253 data rows, comprising 252 controls and one reference. Its 242 rows without an original destination included the reference row. All prior entries were reevaluated for evidence status. The inventory currently includes 259 controls plus one reference. The current totals below include the Day 08 TTS additions.
 
 | Priority | Controls | Research scope |
 |---|---:|---|
-| P0 | 75 | Decisions that affect routing or recorded state, including ticket, payment, customer lookup, verification and escalation |
+| P0 | 76 | Decisions that affect routing or recorded state, including ticket, payment, customer lookup, verification and escalation |
 | P1 | 69 | Panels, actions and controls with a lower impact on routing |
 | P2 | 72 | Remaining inputs and Wiki menu references |
 | N/A | 23 | Training-only interactions with no original destination asserted |
 
-Labels shown in a source without their resulting state stay at **Control observed**. For example, Day 08 shows the TTS Update button for an open ticket. Its subsequent screen is still unverified. The context of a confirmed control describes the cited example. Eligibility across profiles and technologies requires additional evidence.
+Labels shown in a source without their resulting state stay at **Control observed**. Day 08 shows Update, Reset, Add Log Entry and Supporter Group without confirming their resulting states. Pages 4–7 of the TTS Part 1 recording separately document the Search results, opening the Ticket Title, and viewing Item Logs. The context of a confirmed control describes the cited example. Eligibility across profiles and technologies requires additional evidence.
 
 ## Priority source review
 
@@ -69,12 +69,12 @@ Labels shown in a source without their resulting state stay at **Control observe
 | Day 05 other PDFs | Selected pages for New Account, Rate Plans, BSS Tool, System Tools, Corporate Deals, My-WE, VAS, Branches & IVR, customer type and verification | Remaining pages and resulting panels |
 | Day 06 Customer Requests | Change Speed, Change Phone Number, location/ownership, cancellation and usage samples. At `00:04:14.554`, the `12-FBB-Usage.pdf` viewer shows 20/20 with a closing slide | Original PDFs and remaining request branches, including the open location and retention conflicts |
 | Day 07 Billing | Selected payment channel, billing and Payment not clear pages. Blank/loading candidates were excluded | Remaining original pages and full channel transitions |
-| Day 08 Tools | TTS Update panel, ASSIA Overview/Clear view, HDM infographic and pages from the separate 41-page `17-CST360.pdf` | Full TTS, HDM and ASSIA coverage and comparison between the 40- and 41-page CST360 records |
+| Day 08 Tools | TTS Part 1 and Part 2 footage, including Quick Search, Ticket Title, Item Logs, status diagrams, supporter-group and closing-reason examples. ASSIA Overview/Clear view, HDM infographic and selected pages from the separate 41-page `17-CST360.pdf` | Original result states for TTS assignment, closing and reset. Full HDM/ASSIA coverage and comparison of the two CST360 documents |
 | Day 09 Logical | Logical Verification, ping tests, slowness streaming exception and unsupported cases examples | Remaining pages and step-by-step outcomes |
 
 ## Remaining release conditions
 
-The Node data and event checks passed, including a full completion and reload of all 25 branch scenarios. Published-site workflows were exercised in Edge on the 13-scenario deployment. During subsequent checks of the original sources the connection timed out and reconnection reported no originating browser. Browser acceptance of the 25-scenario candidate and direct offline `index.html` launch remain open. The live deployment stays on the previously published baseline.
+The Node data and event checks passed, including a full completion and reload of all 25 branch scenarios. Published-site workflows were exercised in Edge on the 13-scenario deployment. Edge reconnected for the TTS pass and the published tab loaded, while the local branch server was unreachable from that browser. Browser acceptance of the 25-scenario candidate and direct offline `index.html` launch remain open. The live deployment stays on the previously published baseline.
 
 <!-- source-audit:begin -->
 
@@ -86,15 +86,15 @@ The Node data and event checks passed, including a full completion and reload of
 | Extracted Frames | 253,367 | Native source video frames decoded and matched to PTS. Individual images were saved for candidates. |
 | Candidate Screenshots | 5,285 | Images selected from change detection and timing anchors. |
 | OCR Processed | 5,285 | Candidate images processed by OCR. |
-| Visually Reviewed | 84 | Unique candidate frames listed in the current visual-review ledger. Historical observations remain in the report. |
-| Confirmed Screens | 56 | Distinct source screens or panels named in the current visual-review ledger. |
+| Visually Reviewed | 119 | Unique source frames logged after visual inspection, including manually sought frames. Historical observations remain in the report. |
+| Confirmed Screens | 64 | Distinct source screens or panels named in the current visual-review ledger. |
 | Registered Workbench screens | 37 | Simulator registry groups. |
-| Registry controls | 255 | Rows with a control label. |
+| Registry controls | 259 | Rows with a control label. |
 | Registry reference rows | 1 | Reference-only rows with no control. |
-| Workbench destination mapped | 224 | Control rows with a simulator destination. |
-| Confirmed original-destination rows | 16 | Control rows with direct evidence of an original destination. |
-| Unique original transitions | 14 | Duplicate representations of the same action and destination removed. |
-| Rows awaiting original evidence | 216 | Original research queue. See the P0–P2 classification. |
+| Workbench destination mapped | 228 | Control rows with a simulator destination. |
+| Confirmed original-destination rows | 19 | Control rows with direct evidence of an original destination. |
+| Unique original transitions | 17 | Duplicate representations of the same action and destination removed. |
+| Rows awaiting original evidence | 217 | Original research queue. See the P0–P2 classification. |
 | Workbench-only controls | 23 | Local training interactions with no asserted original destination. |
 | Historically indexed PDFs | 154 | Historical inventory count. |
 | Known indexed PDF pages | 442 | Lower bound. Page totals for 131 PDFs remain unverified. |
@@ -112,7 +112,7 @@ Total recording duration: 02:20:46.560.
 | `13(1).mkv` | 00:04:02.033 | 7,259 | 220 | 220 | 0 |
 | `14(1).mkv` | 00:05:56.700 | 10,699 | 309 | 309 | 0 |
 | `2026-12-05 22-56-27(1).mkv` | 00:18:44.566 | 33,735 | 546 | 546 | 7 |
-| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 10 |
+| `2026-12-05 23-21-46(1).mkv` | 00:15:42.966 | 28,287 | 429 | 429 | 45 |
 | `2026-12-13 10-37-32.mkv` | 00:06:35.766 | 11,873 | 323 | 323 | 0 |
 | `2026-12-13 10-58-02.mkv` | 00:00:00.166 | 3 | 2 | 2 | 0 |
 | `2026-12-13 10-58-07.mkv` | 00:04:24.700 | 7,939 | 217 | 217 | 0 |
